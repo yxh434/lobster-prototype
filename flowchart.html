@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>业务流程图 - 教我简单学龙虾</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC',sans-serif;background:#f5f5f7;color:#1d1d1f;min-height:100vh}
+.nav-bar{background:#fff;border-bottom:1px solid #e5e5e7;padding:12px 24px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:100}
+.nav-bar .logo{font-size:20px;font-weight:700;color:#ff6b35;display:flex;align-items:center;gap:6px;cursor:pointer}
+.nav-bar .logo span{font-size:24px}
+.nav-links{display:flex;gap:8px;margin-left:auto}
+.nav-links a{text-decoration:none;padding:6px 14px;border-radius:8px;font-size:13px;color:#666;background:#f5f5f7;transition:all .2s}
+.nav-links a:hover{background:#ff6b35;color:#fff}
+.container{max-width:1100px;margin:0 auto;padding:32px 24px}
+.page-title{font-size:24px;font-weight:800;margin-bottom:6px}
+.page-desc{color:#86868b;font-size:14px;margin-bottom:28px}
+.flow-section{background:#fff;border-radius:20px;padding:28px;margin-bottom:24px;box-shadow:0 2px 16px rgba(0,0,0,0.04);overflow-x:auto}
+.flow-section h2{font-size:17px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.flow-section h2 .icon{font-size:22px}
+.mermaid{display:flex;justify-content:center;min-height:200px}
+.back-link{text-align:center;padding:16px}
+.back-link a{color:#ff6b35;text-decoration:none;font-weight:600}
+</style>
+</head>
+<body>
+<div class="nav-bar">
+  <div class="logo" onclick="location.href='index.html'"><span>🦞</span> 教我简单学有道龙虾</div>
+  <div class="nav-links">
+    <a href="index.html">首页</a>
+    <a href="prototype-test.html">🧭 测试</a>
+    <a href="prototype-learn.html">📚 学习</a>
+    <a href="prototype-progress.html">📊 进度</a>
+    <a href="prototype-idea.html">💡 创意</a>
+  </div>
+</div>
+
+<div class="container">
+  <div class="page-title">📐 业务流程图</div>
+  <div class="page-desc">覆盖4大核心模块的完整业务流程、分支逻辑和异常处理</div>
+
+  <!-- 主流程 -->
+  <div class="flow-section">
+    <h2><span class="icon">🗺️</span>用户主流程</h2>
+    <div class="mermaid">
+flowchart TD
+    A[🦞 用户进入教我简单学龙虾] --> B{首次使用?}
+    B -->|是| C[📋 新手引导 - 3步了解产品]
+    B -->|否| D[🏠 首页 - 4大模块入口]
+    C --> D
+
+    D --> E[🧭 测一测]
+    D --> F[📚 学一学]
+    D --> G[📊 看进度]
+    D --> H[💡 找灵感]
+
+    E --> E1{选择模式}
+    E1 -->|答题测试| E2[回答4道选择题]
+    E1 -->|直接输入| E3[输入问题/工作流]
+    E2 --> E4[分析用户画像]
+    E3 --> E4
+    E4 --> E5[生成推荐方案]
+    E5 --> E6[推荐Prompt]
+    E5 --> E7[推荐Skill搭配]
+    E5 --> E8[推荐Agent提示词]
+    E6 & E7 & E8 --> E9{满意?}
+    E9 -->|是| E10[复制/应用推荐]
+    E9 -->|否| E11[重新测试/调整]
+    E11 --> E1
+
+    F --> F1{选择学习主题}
+    F1 -->|Prompt| F2[Prompt互动学习]
+    F1 -->|Skill| F3[Skill互动学习]
+    F1 -->|Agent| F4[Agent互动学习]
+    F1 -->|其他| F5[概念速查]
+    F2 --> F6[生活类比+对比展示]
+    F3 --> F6
+    F4 --> F6
+    F6 --> F7[互动练习]
+    F7 --> F8{答对?}
+    F8 -->|是| F9[✅ 掌握该知识点]
+    F8 -->|否| F10[查看解析+重新作答]
+    F10 --> F7
+
+    G --> G1[展示总进度+等级]
+    G1 --> G2[各模块掌握度]
+    G1 --> G3[待解锁项]
+    G1 --> G4[成就徽章]
+
+    H --> H1[选择/输入关键词]
+    H1 --> H2{至少2个词?}
+    H2 -->|否| H3[提示选择更多]
+    H3 --> H1
+    H2 -->|是| H4[✨ 生成创意用法]
+    H4 --> H5{满意?}
+    H5 -->|是| H6[收藏/立即试用]
+    H5 -->|否| H7[换词重新生成]
+    H7 --> H1
+    </div>
+  </div>
+
+  <!-- 测试模块详细流程 -->
+  <div class="flow-section">
+    <h2><span class="icon">🧭</span>测试模块 - 推荐引擎流程</h2>
+    <div class="mermaid">
+flowchart TD
+    A[用户选择测试模式] --> B{答题 or 输入?}
+
+    B -->|答题| C[Q1: 你想让龙虾帮你做什么?]
+    C --> C1[💼 工作] --> TAG1[办公/文档/数据]
+    C --> C2[🏠 生活] --> TAG2[生活/日程/效率]
+    C --> C3[🎨 创作] --> TAG3[创作/内容/设计]
+    C --> C4[🤔 不清楚] --> TAG4[探索/入门/通用]
+
+    TAG1 & TAG2 & TAG3 & TAG4 --> D[Q2: 最头疼的情况?]
+    D --> D1[📝 重复文档] --> TAG5[文档/重复/效率]
+    D --> D2[🔍 找信息难] --> TAG6[搜索/信息/整理]
+    D --> D3[📊 数据看不懂] --> TAG7[数据/分析/决策]
+    D --> D4[💬 消息太多] --> TAG8[沟通/效率/自动化]
+
+    TAG5 & TAG6 & TAG7 & TAG8 --> E[Q3: 期待是什么?]
+    E --> E1[⚡ 省时间] --> TAG9[效率/速度/自动化]
+    E --> E2[🎯 做得更好] --> TAG10[质量/专业/优化]
+    E --> E3[🎓 学会自己] --> TAG11[学习/成长/独立]
+    E --> E4[🧩 搭建工作流] --> TAG12[工作流/系统化/整合]
+
+    TAG9 & TAG10 & TAG11 & TAG12 --> F[Q4: 当前水平?]
+    F --> F1[🌱 小白] --> TAG13[入门/引导/基础]
+    F --> F2[🌿 有点了解] --> TAG14[进阶/实践/应用]
+    F --> F3[🌳 会用一点] --> TAG15[提升/优化/进阶]
+    F --> F4[🔥 熟练用户] --> TAG16[高级/创意/探索]
+
+    B -->|输入| G[用户输入问题/工作流]
+    G --> H[提取关键标签]
+
+    TAG13 & TAG14 & TAG15 & TAG16 --> I[汇总所有标签]
+    H --> I
+    I --> J[标签聚类分析]
+    J --> K{主导类型判断}
+    K -->|办公型| L[办公助手方案]
+    K -->|创作型| M[创作助手方案]
+    K -->|生活型| N[生活管理方案]
+    K -->|通用型| O[全能探索方案]
+    L & M & N & O --> P[生成 Prompt + Skill + Agent 提示词]
+    P --> Q[展示推荐结果]
+    </div>
+  </div>
+
+  <!-- 学习模块详细流程 -->
+  <div class="flow-section">
+    <h2><span class="icon">📚</span>学习模块 - 知识传递流程</h2>
+    <div class="mermaid">
+flowchart TD
+    A[用户进入学习板块] --> B{选择学习主题}
+
+    B -->|Prompt| C[Step1: Prompt是什么?]
+    C --> D[🏠 生活类比: 跟保洁阿姨交代任务]
+    D --> E[对比展示: 笼统说 vs 具体说]
+    E --> F[核心结论: Prompt=任务说明书]
+
+    F --> G[Step2: 写好Prompt的4要素]
+    G --> G1[🎯 角色/身份]
+    G --> G2[📝 任务描述]
+    G --> G3[📏 要求和限制]
+    G --> G4[🎨 风格/格式]
+    G1 & G2 & G3 & G4 --> H[Step3: 互动练习]
+
+    B -->|Skill| C2[Step1: Skill是什么?]
+    C2 --> D2[🏠 生活类比: 打扫房间]
+    D2 --> E2[拆解: 流程+方法+工具+材料]
+    E2 --> F2[映射: 对应Skill的步骤+策略+API+数据]
+    F2 --> G2[Step2: 龙虾有哪些Skill?]
+    G2 --> H2[Step3: 互动练习]
+
+    B -->|Agent| C3[Step1: Agent是什么?]
+    C3 --> D3[🏠 生活类比: 私人管家]
+    D3 --> E3[对比: 普通家政 vs 私人管家]
+    E3 --> F3[Agent = Prompt + Skill + 记忆 + 主动性]
+    F3 --> G3[Step2: Agent的4个组成部分]
+    G3 --> H3[Step3: 互动练习]
+
+    B -->|其他| C4[概念速查]
+    C4 --> D4[Gateway / Channel / Memory / 配置文件 / Control UI]
+
+    H & H2 & H3 --> I{答题结果}
+    I -->|正确| J[✅ 标记知识点已掌握]
+    I -->|错误| K[查看解析]
+    K --> L[重新作答]
+    L --> I
+    J --> M[更新学习进度]
+    M --> N[检查是否解锁新内容]
+    N --> O{有新解锁?}
+    O -->|是| P[🔔 提示解锁内容]
+    O -->|否| Q[继续学习或返回]
+    </div>
+  </div>
+
+  <!-- 异常处理流程 -->
+  <div class="flow-section">
+    <h2><span class="icon">⚠️</span>异常与边界处理</h2>
+    <div class="mermaid">
+flowchart TD
+    A[用户操作] --> B{判断场景}
+
+    B -->|测试结果不满意| C[提供重新测试入口]
+    C --> C1[保留上次选择可修改]
+    C --> C2[完全重新开始]
+
+    B -->|学习答题连续错误| D[展示详细解析]
+    D --> D1[提示回顾类比内容]
+    D1 --> D2[提供简化版问题]
+    D2 --> D3[3次仍错则标记为需复习]
+
+    B -->|创意生成无结果| E[推荐热门组合]
+    E --> E1[展示社区热门创意]
+    E --> E2[提供预设模板选择]
+
+    B -->|用户中途退出| F[自动保存进度]
+    F --> F1[下次进入恢复到断点]
+
+    B -->|网络异常| G[本地缓存数据]
+    G --> G1[离线查看已学内容]
+    G --> G2[网络恢复后同步]
+
+    B -->|标签提取失败| H[引导用户补充输入]
+    H --> H1[提供更多选项]
+    H --> H2[开放自由输入框]
+    </div>
+  </div>
+
+  <div class="back-link">
+    <a href="index.html">← 返回原型首页</a>
+  </div>
+</div>
+
+<script>
+mermaid.initialize({
+  startOnLoad:true,
+  theme:'base',
+  themeVariables:{
+    primaryColor:'#fff5f0',
+    primaryTextColor:'#1d1d1f',
+    primaryBorderColor:'#ff6b35',
+    lineColor:'#ff9a5c',
+    secondaryColor:'#f0f7ff',
+    tertiaryColor:'#f0fff4',
+    fontFamily:'-apple-system,BlinkMacSystemFont,PingFang SC,sans-serif',
+    fontSize:'13px'
+  },
+  flowchart:{
+    curve:'basis',
+    padding:16
+  }
+});
+</script>
+</body>
+</html>

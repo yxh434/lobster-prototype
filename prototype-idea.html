@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>创意生成器 - 教我简单学龙虾</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC',sans-serif;background:#f5f5f7;color:#1d1d1f;min-height:100vh;overflow-x:hidden}
+.nav-bar{background:#fff;border-bottom:1px solid #e5e5e7;padding:12px 24px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:100}
+.nav-bar .logo{font-size:20px;font-weight:700;color:#ff6b35;display:flex;align-items:center;gap:6px;cursor:pointer}
+.nav-bar .logo span{font-size:24px}
+.nav-links{display:flex;gap:8px;margin-left:auto}
+.nav-links a{text-decoration:none;padding:6px 14px;border-radius:8px;font-size:13px;color:#666;background:#f5f5f7;transition:all .2s}
+.nav-links a:hover{background:#ff6b35;color:#fff}
+.nav-links a.active{background:#ff6b35;color:#fff}
+.container{max-width:720px;margin:0 auto;padding:32px 24px}
+.section-title{font-size:22px;font-weight:800;margin-bottom:8px}
+.section-desc{color:#86868b;font-size:14px;margin-bottom:24px;line-height:1.5}
+
+/* 飘动词语区 */
+.word-arena{background:#fff;border-radius:20px;padding:28px;margin-bottom:20px;box-shadow:0 2px 16px rgba(0,0,0,0.04);position:relative;overflow:hidden}
+.word-arena h3{font-size:15px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.word-arena .picker-desc{font-size:12px;color:#86868b;margin-bottom:6px}
+
+.arena-zone{position:relative;width:100%;height:280px;border-radius:14px;background:#323B57;margin:12px 0;overflow:hidden;border:2px solid rgba(255,255,255,0.08);transition:border-color .3s}
+.arena-zone:hover{border-color:#ff9a5c}
+.arena-zone::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 30% 20%,rgba(255,107,53,0.06) 0%,transparent 50%),radial-gradient(ellipse at 70% 80%,rgba(0,113,227,0.04) 0%,transparent 50%);pointer-events:none}
+
+.arena-label{position:absolute;left:14px;font-size:10px;font-weight:700;color:rgba(255,255,255,0.2);text-transform:uppercase;letter-spacing:1.5px;z-index:1;pointer-events:none}
+
+/* 飘动的词 - 使用 transform 实现流畅GPU加速 */
+.float-word{position:absolute;padding:9px 20px;border-radius:22px;font-size:13px;cursor:pointer;border:2px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.85);transition:border-color .15s,background .15s,color .15s,box-shadow .15s;user-select:none;z-index:2;white-space:nowrap;will-change:transform}
+.float-word:hover{border-color:#ff9a5c;background:rgba(255,107,53,0.15);color:#fff;box-shadow:0 4px 20px rgba(255,107,53,0.25);z-index:5}
+.float-word.selected{border-color:#ff6b35;background:rgba(255,107,53,0.25);color:#fff;font-weight:600;box-shadow:0 2px 16px rgba(255,107,53,0.35)}
+
+/* 已选区 */
+.selected-bar{display:flex;flex-wrap:wrap;gap:6px;min-height:36px;padding:10px 14px;border-radius:10px;background:#f9f9fb;margin:8px 0;align-items:center}
+.selected-bar .sw-tag{padding:4px 12px;border-radius:14px;font-size:12px;font-weight:600;background:linear-gradient(135deg,#ff6b35,#ff9a5c);color:#fff;display:flex;align-items:center;gap:4px;cursor:pointer;transition:all .2s;animation:tagPop .3s ease}
+.selected-bar .sw-tag:hover{transform:scale(1.05);filter:brightness(1.1)}
+.selected-bar .sw-tag .remove{font-size:10px}
+.selected-bar .placeholder{color:#ccc;font-size:12px}
+@keyframes tagPop{0%{transform:scale(0.7);opacity:0}60%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+
+.custom-input-row{display:flex;gap:8px;margin-top:8px}
+.custom-input-row input{flex:1;padding:8px 14px;border:2px solid #e5e5e7;border-radius:10px;font-size:13px;font-family:inherit}
+.custom-input-row input:focus{outline:none;border-color:#ff6b35}
+.custom-input-row button{padding:8px 16px;border-radius:10px;border:none;background:#ff6b35;color:#fff;font-size:13px;cursor:pointer;font-weight:600;white-space:nowrap;transition:all .2s}
+.custom-input-row button:hover{background:#e55a28}
+
+/* 生成按钮 - 突出 */
+.btn-generate{width:100%;padding:16px;border-radius:14px;border:none;background:linear-gradient(135deg,#ff6b35,#ff9a5c);color:#fff;font-size:18px;font-weight:800;cursor:pointer;transition:all .3s;margin-top:8px;position:relative;overflow:hidden;letter-spacing:1px;text-shadow:0 1px 2px rgba(0,0,0,0.15)}
+.btn-generate:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 28px rgba(255,107,53,0.4)}
+.btn-generate:active:not(:disabled){transform:translateY(0);box-shadow:0 4px 12px rgba(255,107,53,0.3)}
+.btn-generate:disabled{background:linear-gradient(135deg,#ccc,#ddd);cursor:not-allowed;transform:none;box-shadow:none;text-shadow:none;letter-spacing:0;font-weight:700;font-size:15px}
+.btn-generate .btn-sub{display:block;font-size:12px;font-weight:400;opacity:0.85;margin-top:2px;letter-spacing:0}
+
+/* 飘带效果 */
+.confetti-container{position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden}
+.confetti{position:absolute;width:10px;height:18px;border-radius:2px;opacity:0;animation:confettiFall 1.8s ease-out forwards}
+@keyframes confettiFall{
+  0%{opacity:1;transform:translateY(0) rotateZ(0deg) rotateX(0deg)}
+  25%{opacity:1}
+  100%{opacity:0;transform:translateY(100vh) rotateZ(720deg) rotateX(360deg)}
+}
+.ribbon{position:absolute;width:6px;border-radius:3px;opacity:0;animation:ribbonFall 2s ease-out forwards}
+@keyframes ribbonFall{
+  0%{opacity:0.9;transform:translateY(0) scaleY(1)}
+  30%{opacity:0.9}
+  100%{opacity:0;transform:translateY(90vh) scaleY(0.3)}
+}
+
+/* 生成结果 */
+.idea-result{display:none;margin-top:20px}
+.idea-result.show{display:block;animation:fadeSlideUp .5s ease}
+@keyframes fadeSlideUp{0%{opacity:0;transform:translateY(20px)}100%{opacity:1;transform:translateY(0)}}
+.idea-card{background:#fff;border-radius:20px;padding:28px;box-shadow:0 2px 16px rgba(0,0,0,0.04);margin-bottom:16px;position:relative;overflow:hidden}
+.idea-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#ff6b35,#ff9a5c,#34c759,#5ac8fa,#af52de);background-size:200% 100%;animation:gradientSlide 3s linear infinite}
+@keyframes gradientSlide{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+.idea-card .idea-header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.idea-card .idea-icon{font-size:32px;animation:bounce 2s ease infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.idea-card .idea-title{font-size:18px;font-weight:800}
+.idea-card .idea-subtitle{font-size:12px;color:#86868b}
+.idea-card .idea-desc{font-size:14px;line-height:1.7;color:#555;margin-bottom:16px}
+.idea-card .idea-steps{counter-reset:step;list-style:none;margin-bottom:16px}
+.idea-card .idea-steps li{counter-increment:step;padding:8px 0 8px 36px;position:relative;font-size:13px;line-height:1.5;border-left:2px solid #f0f0f0;margin-left:12px;animation:stepFade .4s ease backwards}
+.idea-card .idea-steps li:nth-child(1){animation-delay:.1s}
+.idea-card .idea-steps li:nth-child(2){animation-delay:.2s}
+.idea-card .idea-steps li:nth-child(3){animation-delay:.3s}
+.idea-card .idea-steps li:nth-child(4){animation-delay:.4s}
+@keyframes stepFade{0%{opacity:0;transform:translateX(-10px)}100%{opacity:1;transform:translateX(0)}}
+.idea-card .idea-steps li::before{content:counter(step);position:absolute;left:-13px;top:8px;width:24px;height:24px;border-radius:50%;background:#ff6b35;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.idea-card .idea-skills{display:flex;gap:6px;flex-wrap:wrap}
+.idea-card .idea-skills .skill-badge{padding:4px 12px;border-radius:14px;font-size:11px;font-weight:600;animation:tagPop .3s ease backwards}
+.idea-card .idea-skills .skill-badge:nth-child(2){animation-delay:.1s}
+.idea-card .idea-skills .skill-badge:nth-child(3){animation-delay:.2s}
+.idea-card .idea-skills .skill-badge.s-needed{background:#fff5f0;color:#ff6b35}
+.idea-card .idea-skills .skill-badge.s-optional{background:#f0f7ff;color:#0071e3}
+.idea-actions{display:flex;gap:10px;margin-top:12px}
+.idea-actions button{padding:8px 18px;border-radius:10px;font-size:13px;cursor:pointer;font-weight:600;border:none;transition:all .2s}
+.btn-save{background:#fff;color:#ff6b35;border:2px solid #ff6b35!important}
+.btn-save:hover{background:#fff5f0;transform:scale(1.03)}
+.btn-try{background:linear-gradient(135deg,#ff6b35,#ff9a5c);color:#fff}
+.btn-try:hover{transform:scale(1.03);box-shadow:0 4px 14px rgba(255,107,53,0.3)}
+
+/* 他人创意展示 */
+.community-ideas{margin-top:28px}
+.community-ideas h3{font-size:16px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:6px}
+.ci-scroll{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x mandatory}
+.ci-card{min-width:260px;background:#fff;border-radius:14px;padding:18px;flex-shrink:0;box-shadow:0 1px 8px rgba(0,0,0,0.03);scroll-snap-align:start;transition:transform .2s}
+.ci-card:hover{transform:translateY(-3px)}
+.ci-card .ci-tags{display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap}
+.ci-card .ci-tags span{padding:2px 8px;border-radius:10px;font-size:10px;background:#f5f5f7;color:#666}
+.ci-card .ci-title{font-size:14px;font-weight:700;margin-bottom:4px}
+.ci-card .ci-desc{font-size:12px;color:#86868b;line-height:1.4}
+.ci-card .ci-meta{display:flex;gap:12px;margin-top:8px;font-size:11px;color:#bbb}
+.ci-card .ci-meta span{display:flex;align-items:center;gap:3px}
+
+.nav-hint{text-align:center;padding:16px;color:#86868b;font-size:12px}
+</style>
+</head>
+<body>
+<div class="nav-bar">
+  <div class="logo" onclick="location.href='index.html'"><span>🦞</span> 教我简单学有道龙虾</div>
+  <div class="nav-links">
+    <a href="index.html">首页</a>
+    <a href="prototype-test.html">🧭 测试</a>
+    <a href="prototype-learn.html">📚 学习</a>
+    <a href="prototype-progress.html">🗺️ 我的龙虾学习之旅</a>
+    <a href="prototype-idea.html" class="active">💡 创意生成器</a>
+  </div>
+</div>
+
+<div class="container">
+  <div class="section-title">💡 创意生成器</div>
+  <div class="section-desc">点击飘动的词语选择（至少2个），或自己输入关键词，一键生成龙虾创意用法。</div>
+
+  <div class="word-arena">
+    <h3>🎯 选几个词</h3>
+    <div class="picker-desc">点击飘动的词语来选择</div>
+    <div class="arena-zone" id="arenaZone">
+      <div class="arena-label" style="top:12px">💼 工作</div>
+      <div class="arena-label" style="top:104px">🏠 生活</div>
+      <div class="arena-label" style="top:196px">🎨 输出</div>
+    </div>
+    <div style="font-size:12px;font-weight:700;color:#86868b;margin-bottom:4px">已选关键词</div>
+    <div class="selected-bar" id="selectedWords">
+      <span class="placeholder">点击飘动的词语或自己输入…</span>
+    </div>
+    <div class="custom-input-row">
+      <input type="text" id="customWord" placeholder="输入自定义关键词，回车添加" onkeydown="if(event.key==='Enter')addCustomWord()">
+      <button onclick="addCustomWord()">+ 添加</button>
+    </div>
+    <button class="btn-generate" id="generateBtn" onclick="generateIdea()" disabled>✨ 一键生成龙虾创意用法<span class="btn-sub">选择2个以上词语即可解锁</span></button>
+  </div>
+
+  <div class="idea-result" id="ideaResult">
+    <div class="idea-card">
+      <div class="idea-header">
+        <div class="idea-icon" id="ideaIcon">🦞</div>
+        <div>
+          <div class="idea-title" id="ideaTitle">智能周报生成器</div>
+          <div class="idea-subtitle" id="ideaKeywords">周报 · 数据 · 文档</div>
+        </div>
+      </div>
+      <div class="idea-desc" id="ideaDesc"></div>
+      <ol class="idea-steps" id="ideaSteps"></ol>
+      <div class="idea-skills" id="ideaSkills"></div>
+      <div class="idea-actions">
+        <button class="btn-save" onclick="saveIdea()">⭐ 收藏创意</button>
+        <button class="btn-try" onclick="tryIdea()">🚀 立即试试</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="community-ideas">
+    <h3>🌍 其他人怎么用龙虾</h3>
+    <div class="ci-scroll">
+      <div class="ci-card"><div class="ci-tags"><span>会议</span><span>文档</span></div><div class="ci-title">📋 会议纪要自动生成</div><div class="ci-desc">开会时录音，龙虾自动转文字并提取要点、待办事项，生成会议纪要文档</div><div class="ci-meta"><span>❤️ 128</span><span>💬 23</span></div></div>
+      <div class="ci-card"><div class="ci-tags"><span>旅行</span><span>图片</span></div><div class="ci-title">🗺️ 旅行攻略生成器</div><div class="ci-desc">输入目的地和天数，龙虾帮你搜索攻略、规划路线、生成图文行程单</div><div class="ci-meta"><span>❤️ 96</span><span>💬 15</span></div></div>
+      <div class="ci-card"><div class="ci-tags"><span>客户</span><span>邮件</span></div><div class="ci-title">📧 智能客户回复助手</div><div class="ci-desc">根据客户邮件内容，自动生成专业得体的回复，支持多种语气风格</div><div class="ci-meta"><span>❤️ 87</span><span>💬 19</span></div></div>
+      <div class="ci-card"><div class="ci-tags"><span>健身</span><span>图表</span></div><div class="ci-title">💪 健身数据追踪器</div><div class="ci-desc">每天记录运动数据，龙虾自动生成趋势图表和训练建议</div><div class="ci-meta"><span>❤️ 64</span><span>💬 8</span></div></div>
+      <div class="ci-card"><div class="ci-tags"><span>食谱</span><span>图片</span><span>视频</span></div><div class="ci-title">🍳 智能食谱创作</div><div class="ci-desc">输入冰箱里的食材，龙虾帮你生成菜谱、配图、做菜步骤视频脚本</div><div class="ci-meta"><span>❤️ 73</span><span>💬 11</span></div></div>
+    </div>
+  </div>
+
+  <div class="nav-hint">
+    <a href="prototype-progress.html" style="color:#ff6b35">← 看我的进度</a> | <a href="prototype-test.html" style="color:#ff6b35">重新测试 →</a>
+  </div>
+</div>
+
+<script>
+const wordData=[
+  {text:'周报',cx:0.08,cy:0.10},{text:'会议',cx:0.22,cy:0.08},{text:'邮件',cx:0.38,cy:0.12},{text:'数据',cx:0.54,cy:0.09},{text:'PPT',cx:0.70,cy:0.11},{text:'表格',cx:0.84,cy:0.07},{text:'客户',cx:0.14,cy:0.22},{text:'项目',cx:0.46,cy:0.20},
+  {text:'记账',cx:0.08,cy:0.38},{text:'旅行',cx:0.24,cy:0.35},{text:'健身',cx:0.42,cy:0.40},{text:'食谱',cx:0.58,cy:0.37},{text:'读书',cx:0.74,cy:0.42},{text:'购物',cx:0.16,cy:0.50},{text:'学习',cx:0.52,cy:0.48},{text:'宠物',cx:0.82,cy:0.44},
+  {text:'文档',cx:0.10,cy:0.65},{text:'图片',cx:0.28,cy:0.68},{text:'视频',cx:0.48,cy:0.63},{text:'图表',cx:0.66,cy:0.70},{text:'音乐',cx:0.22,cy:0.82},{text:'代码',cx:0.62,cy:0.80}
+];
+
+let selected=[],floatEls=[];
+
+function initArena(){
+  const zone=document.getElementById('arenaZone');
+  const zw=zone.clientWidth,zh=zone.clientHeight;
+  const padX=50,padY=20;
+  wordData.forEach((w,i)=>{
+    const el=document.createElement('div');
+    el.className='float-word';
+    el.textContent=w.text;
+    el.dataset.index=i;
+    el.onclick=()=>toggleFloatWord(i);
+    // 布局：基于百分比定位，保证不重叠
+    const baseX=padX+w.cx*(zw-padX*2);
+    const baseY=padY+w.cy*(zh-padY*2);
+    w.homeX=baseX;w.homeY=baseY;
+    w.vx=(Math.random()-0.5)*0.3; // 匀速线性速度 x
+    w.vy=(Math.random()-0.5)*0.2; // 匀速线性速度 y
+    w.x=baseX;w.y=baseY;
+    el.style.left='0px';el.style.top='0px';
+    el.style.transform='translate3d('+baseX+'px,'+baseY+'px,0)';
+    zone.appendChild(el);
+    floatEls.push({el,data:w,idx:i});
+  });
+  requestAnimationFrame(animateFloat);
+}
+
+let lastTime=0;
+function animateFloat(now){
+  if(!lastTime)lastTime=now;
+  const dt=Math.min((now-lastTime)/1000,0.05); // cap delta to avoid jumps
+  lastTime=now;
+  const zone=document.getElementById('arenaZone');
+  if(!zone){requestAnimationFrame(animateFloat);return;}
+  const zw=zone.clientWidth,zh=zone.clientHeight;
+  const pad=10;
+  floatEls.forEach(f=>{
+    const w=f.data;
+    // 匀速线性运动 + 边界弹回
+    w.x+=w.vx*60*dt;
+    w.y+=w.vy*60*dt;
+    // 边界检测：在homeX±60和homeY±30范围内弹回（保持不重叠）
+    const xMin=Math.max(pad,w.homeX-60);
+    const xMax=Math.min(zw-pad-80,w.homeX+60);
+    const yMin=Math.max(pad,w.homeY-25);
+    const yMax=Math.min(zh-pad-36,w.homeY+25);
+    if(w.x<xMin){w.x=xMin;w.vx=Math.abs(w.vx);}
+    if(w.x>xMax){w.x=xMax;w.vx=-Math.abs(w.vx);}
+    if(w.y<yMin){w.y=yMin;w.vy=Math.abs(w.vy);}
+    if(w.y>yMax){w.y=yMax;w.vy=-Math.abs(w.vy);}
+    f.el.style.transform='translate3d('+w.x.toFixed(1)+'px,'+w.y.toFixed(1)+'px,0)';
+  });
+  requestAnimationFrame(animateFloat);
+}
+
+function toggleFloatWord(idx){
+  const w=wordData[idx];
+  const el=floatEls[idx].el;
+  if(el.classList.contains('selected')){
+    el.classList.remove('selected');selected=selected.filter(s=>s!==w.text);
+  }else{el.classList.add('selected');selected.push(w.text);}
+  updateSelected();
+}
+function addCustomWord(){const input=document.getElementById('customWord');const w=input.value.trim();if(w&&!selected.includes(w)){selected.push(w);updateSelected();}input.value='';}
+function removeWord(w){selected=selected.filter(s=>s!==w);const idx=wordData.findIndex(d=>d.text===w);if(idx>=0&&floatEls[idx])floatEls[idx].el.classList.remove('selected');updateSelected();}
+function updateSelected(){
+  const c=document.getElementById('selectedWords');
+  if(selected.length===0){c.innerHTML='<span class="placeholder">点击飘动的词语或自己输入…</span>';document.getElementById('generateBtn').disabled=true;return;}
+  c.innerHTML=selected.map(w=>'<span class="sw-tag">'+w+'<span class="remove" onclick="removeWord(\''+w+'\')">✕</span></span>').join('');
+  const btn=document.getElementById('generateBtn');
+  btn.disabled=selected.length<2;
+  if(selected.length>=2){btn.innerHTML='✨ 一键生成龙虾创意用法<span class="btn-sub">已选 '+selected.length+' 个词，点击生成！</span>';}
+  else{btn.innerHTML='✨ 一键生成龙虾创意用法<span class="btn-sub">再选 '+(2-selected.length)+' 个词即可解锁</span>';}
+}
+
+// 全屏彩色飘带效果
+function launchConfetti(){
+  const container=document.createElement('div');
+  container.className='confetti-container';
+  document.body.appendChild(container);
+  const colors=['#ff6b35','#ff9a5c','#34c759','#5ac8fa','#af52de','#ff3b30','#ffcc00','#ff2d55','#5856d6','#0071e3'];
+  // 纸片
+  for(let i=0;i<60;i++){
+    const c=document.createElement('div');
+    c.className='confetti';
+    c.style.left=Math.random()*100+'%';
+    c.style.top='-20px';
+    c.style.background=colors[Math.floor(Math.random()*colors.length)];
+    c.style.animationDelay=(Math.random()*0.6)+'s';
+    c.style.animationDuration=(1.2+Math.random()*1.2)+'s';
+    c.style.width=(6+Math.random()*8)+'px';
+    c.style.height=(8+Math.random()*14)+'px';
+    c.style.borderRadius=Math.random()>0.5?'50%':'2px';
+    container.appendChild(c);
+  }
+  // 飘带
+  for(let i=0;i<20;i++){
+    const r=document.createElement('div');
+    r.className='ribbon';
+    r.style.left=Math.random()*100+'%';
+    r.style.top='-30px';
+    r.style.height=(40+Math.random()*80)+'px';
+    r.style.background='linear-gradient('+colors[Math.floor(Math.random()*colors.length)]+',transparent)';
+    r.style.animationDelay=(Math.random()*0.5)+'s';
+    r.style.animationDuration=(1.5+Math.random()*1)+'s';
+    container.appendChild(r);
+  }
+  setTimeout(()=>container.remove(),3000);
+}
+
+function generateIdea(){
+  if(selected.length<2)return;
+  launchConfetti();
+  const ideas={
+    '周报':{icon:'📊',title:'智能周报生成器',desc:'让龙虾帮你自动收集一周的工作数据，生成结构清晰的周报文档，再也不用周五加班写总结。',steps:['每天结束时，用一句话记录今天做了什么','龙虾自动整理你的每日记录','周五自动汇总数据，生成周报文档','你只需审核修改，一键导出'],skills:['docx 文档生成','data-storytelling','web-search']},
+    '旅行':{icon:'🗺️',title:'旅行攻略一键生成',desc:'输入目的地和天数，龙虾帮你搜索最新攻略、规划路线、生成图文行程单。',steps:['输入目的地、出行天数和偏好','龙虾搜索最新攻略和评价','自动规划每日行程和路线','生成图文行程单，可分享给同伴'],skills:['web-search','docx 文档生成','seedream 图片生成']},
+    '会议':{icon:'📋',title:'会议纪要自动生成',desc:'开会时用龙虾录音，自动转文字并提取要点、待办事项，生成会议纪要文档。',steps:['开会时开启龙虾录音','会后自动转写为文字','提取关键决议和待办事项','生成结构化会议纪要文档'],skills:['docx 文档生成','data-storytelling']},
+    '客户':{icon:'📧',title:'智能客户回复助手',desc:'根据客户消息，自动生成专业得体的回复，支持多种语气风格。',steps:['收到客户消息后发给龙虾','龙虾分析消息意图和情绪','生成3种不同风格的回复','选择最合适的微调后发送'],skills:['web-search','docx 文档生成']},
+    '健身':{icon:'💪',title:'健身数据追踪器',desc:'每天记录运动数据，龙虾自动生成趋势图表和个性化训练建议。',steps:['每天记录运动类型、时长、感受','龙虾整理数据并生成趋势图','根据数据给出训练调整建议','每周生成训练总结报告'],skills:['data-storytelling','docx 文档生成']},
+    '食谱':{icon:'🍳',title:'智能食谱创作',desc:'输入冰箱里的食材，龙虾帮你生成菜谱、配图和做菜步骤。',steps:['输入你手头有的食材','龙虾搜索搭配方案和菜谱','生成图文菜谱，含步骤配图','可选生成做菜视频脚本'],skills:['web-search','seedream 图片生成','seedance 视频生成']},
+  };
+  let idea=null;
+  for(const key of selected){if(ideas[key]){idea=ideas[key];break;}}
+  if(!idea){
+    const icons=['🦞','✨','🎯','🚀','💡','🔥'];
+    idea={icon:icons[Math.floor(Math.random()*icons.length)],title:'你的专属龙虾创意',desc:'基于你选择的「'+selected.join(' · ')+'」，龙虾可以帮你打造一个完整的工作流——从信息收集到内容生成，从数据分析到文档输出，一气呵成。',steps:['描述你的具体需求给龙虾','龙虾分析需求并推荐合适的Skill组合','按照推荐步骤逐步执行','调整优化，形成你的专属工作流'],skills:['web-search','docx 文档生成','data-storytelling']};
+  }
+  document.getElementById('ideaIcon').textContent=idea.icon;
+  document.getElementById('ideaTitle').textContent=idea.title;
+  document.getElementById('ideaKeywords').textContent=selected.join(' · ');
+  document.getElementById('ideaDesc').textContent=idea.desc;
+  document.getElementById('ideaSteps').innerHTML=idea.steps.map(s=>'<li>'+s+'</li>').join('');
+  document.getElementById('ideaSkills').innerHTML=idea.skills.map((s,i)=>'<span class="skill-badge '+(i===0?'s-needed':'s-optional')+'">'+s+'</span>').join('');
+  document.getElementById('ideaResult').classList.add('show');
+  setTimeout(()=>document.getElementById('ideaResult').scrollIntoView({behavior:'smooth',block:'start'}),200);
+}
+function saveIdea(){alert('⭐ 创意已收藏！可在"我的进度"中查看');}
+function tryIdea(){alert('🚀 跳转到龙虾对话，将创意方案发给龙虾开始执行');}
+window.addEventListener('load',initArena);
+</script>
+</body>
+</html>

@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>学一学 - 教我简单学龙虾</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC',sans-serif;background:#f5f5f7;color:#1d1d1f;min-height:100vh}
+.nav-bar{background:#fff;border-bottom:1px solid #e5e5e7;padding:12px 24px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:100}
+.nav-bar .logo{font-size:20px;font-weight:700;color:#ff6b35;display:flex;align-items:center;gap:6px;cursor:pointer}
+.nav-bar .logo span{font-size:24px}
+.nav-links{display:flex;gap:8px;margin-left:auto}
+.nav-links a{text-decoration:none;padding:6px 14px;border-radius:8px;font-size:13px;color:#666;background:#f5f5f7;transition:all .2s}
+.nav-links a:hover{background:#ff6b35;color:#fff}
+.nav-links a.active{background:#ff6b35;color:#fff}
+.container{max-width:720px;margin:0 auto;padding:32px 24px}
+.section-title{font-size:22px;font-weight:800;margin-bottom:8px}
+.section-desc{color:#86868b;font-size:14px;margin-bottom:24px;line-height:1.5}
+.topic-tabs{display:flex;gap:8px;margin-bottom:28px;overflow-x:auto;padding-bottom:4px}
+.topic-tab{padding:10px 20px;border-radius:12px;background:#fff;border:2px solid #e5e5e7;cursor:pointer;font-size:14px;font-weight:600;white-space:nowrap;transition:all .2s;display:flex;align-items:center;gap:6px}
+.topic-tab.active{border-color:#ff6b35;background:#fff5f0;color:#ff6b35}
+.topic-tab:hover{border-color:#ff9a5c}
+
+/* 学习卡片 */
+.learn-content{display:none}
+.learn-content.active{display:block}
+.step-card{background:#fff;border-radius:16px;padding:28px;margin-bottom:16px;box-shadow:0 2px 12px rgba(0,0,0,0.04);position:relative}
+.step-card .step-num{position:absolute;top:16px;right:20px;font-size:40px;font-weight:900;color:#f0f0f0}
+.step-card h3{font-size:17px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.step-card h3 .emoji{font-size:24px}
+
+/* 生活类比区 */
+.analogy-box{background:linear-gradient(135deg,#fff5f0,#f0f7ff);border-radius:14px;padding:20px;margin:16px 0;border-left:4px solid #ff6b35}
+.analogy-box .analogy-label{font-size:12px;font-weight:700;color:#ff6b35;margin-bottom:8px;text-transform:uppercase;letter-spacing:1px}
+.analogy-box .analogy-title{font-size:16px;font-weight:700;margin-bottom:10px}
+
+/* 对比展示 */
+.compare-row{display:flex;gap:12px;margin:8px 0}
+.compare-col{flex:1;padding:12px 14px;border-radius:10px;font-size:13px;line-height:1.6}
+.compare-col.life{background:#fff5f0}
+.compare-col.ai{background:#f0f7ff}
+.compare-col .col-label{font-size:11px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:4px}
+.compare-col.life .col-label{color:#ff6b35}
+.compare-col.ai .col-label{color:#0071e3}
+
+/* 互动练习 */
+.quiz-box{background:#f0fff4;border-radius:14px;padding:20px;margin:16px 0;border-left:4px solid #34c759}
+.quiz-box .quiz-label{font-size:12px;font-weight:700;color:#34c759;margin-bottom:8px}
+.quiz-box .quiz-q{font-size:15px;font-weight:700;margin-bottom:12px}
+.quiz-option{padding:10px 14px;background:#fff;border-radius:10px;margin-bottom:6px;cursor:pointer;font-size:13px;border:2px solid #e5e5e7;transition:all .2s}
+.quiz-option:hover{border-color:#34c759}
+.quiz-option.correct{border-color:#34c759;background:#f0fff4;color:#34c759;font-weight:600}
+.quiz-option.wrong{border-color:#ff3b30;background:#fff0f0;color:#ff3b30}
+.quiz-feedback{margin-top:10px;padding:12px;border-radius:10px;font-size:13px;line-height:1.5;display:none}
+.quiz-feedback.show{display:block}
+.quiz-feedback.ok{background:#f0fff4;color:#1a7a37}
+.quiz-feedback.no{background:#fff0f0;color:#d32f2f}
+
+/* 要点总结 */
+.key-point{display:flex;align-items:flex-start;gap:10px;padding:12px;background:#f9f9fb;border-radius:10px;margin:6px 0}
+.key-point .kp-icon{font-size:20px;min-width:24px}
+.key-point .kp-text{font-size:13px;line-height:1.5}
+.key-point .kp-text strong{display:block;margin-bottom:2px}
+
+/* 知识库入口 */
+.kb-entry{background:#fff;border-radius:16px;padding:24px;margin-top:28px;border:2px dashed #e5e5e7;text-align:center}
+.kb-entry h3{font-size:16px;font-weight:700;margin-bottom:6px}
+.kb-entry p{font-size:13px;color:#86868b;margin-bottom:12px}
+.kb-entry .kb-tags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.kb-entry .kb-tag{padding:4px 12px;background:#f5f5f7;border-radius:16px;font-size:11px;color:#666}
+
+.nav-hint{text-align:center;padding:16px;color:#86868b;font-size:12px}
+</style>
+</head>
+<body>
+<div class="nav-bar">
+  <div class="logo" onclick="location.href='index.html'"><span>🦞</span> 教我简单学有道龙虾</div>
+  <div class="nav-links">
+    <a href="index.html">首页</a>
+    <a href="prototype-test.html">🧭 测试</a>
+    <a href="prototype-learn.html" class="active">📚 学习</a>
+    <a href="prototype-progress.html">🗺️ 我的龙虾学习之旅</a>
+    <a href="prototype-idea.html">💡 创意生成器</a>
+  </div>
+</div>
+
+<div class="container">
+  <div class="section-title">📚 学一学</div>
+  <div class="section-desc">不用看长篇大论，用生活里的例子帮你一步步理解龙虾的核心概念。每个概念都有互动练习，学完就掌握。</div>
+
+  <div class="topic-tabs">
+    <div class="topic-tab active" onclick="switchTopic('prompt')">💬 理解 Prompt</div>
+    <div class="topic-tab" onclick="switchTopic('skill')">🧩 理解 Skill</div>
+    <div class="topic-tab" onclick="switchTopic('agent')">🤖 理解 Agent</div>
+    <div class="topic-tab" onclick="switchTopic('other')">📖 其他知识</div>
+  </div>
+
+  <!-- Prompt 学习 -->
+  <div class="learn-content active" id="topic-prompt">
+    <div class="step-card">
+      <div class="step-num">1</div>
+      <h3><span class="emoji">💭</span>Prompt 是什么？</h3>
+      <div class="analogy-box">
+        <div class="analogy-label">🏠 生活类比</div>
+        <div class="analogy-title">就像你交代打扫房间任务</div>
+        <div class="compare-row">
+          <div class="compare-col life"><div class="col-label">🏠 你说</div>"把客厅打扫一下"</div>
+          <div class="compare-col ai"><div class="col-label">🤖 你说</div>"帮我写一篇文章"</div>
+        </div>
+        <div style="margin:10px 0;color:#86868b;font-size:12px;text-align:center">⬆️ 两种说法都太笼统，结果可能不是你想要的</div>
+        <div class="compare-row">
+          <div class="compare-col life"><div class="col-label">🏠 你说</div>"客厅重点擦茶几和电视柜，地面用湿拖把拖一遍，沙发靠垫拍一拍翻个面，30分钟内完成"</div>
+          <div class="compare-col ai"><div class="col-label">🤖 你说</div>"帮我写一篇800字的产品介绍，目标用户是25-35岁职场女性，风格轻松专业，重点突出省时省力，30分钟内给我"</div>
+        </div>
+        <div style="margin:10px 0;color:#34c759;font-size:12px;text-align:center;font-weight:600">⬆️ 说得越具体，结果越满意！</div>
+      </div>
+      <p style="font-size:14px;line-height:1.6;color:#555"><strong>Prompt 就是你给 AI 的"任务说明书"</strong>——你交代得越清楚，AI 完成得越好。</p>
+    </div>
+
+    <div class="step-card">
+      <div class="step-num">2</div>
+      <h3><span class="emoji">📋</span>写好 Prompt 的4个要素</h3>
+      <div class="analogy-box">
+        <div class="analogy-label">🏠 生活类比</div>
+        <div class="analogy-title">还是打扫房间</div>
+      </div>
+      <div class="key-point"><div class="kp-icon">🎯</div><div class="kp-text"><strong>角色/身份</strong>你是一位经验丰富的家政顾问 → 告诉AI它是谁</div></div>
+      <div class="key-point"><div class="kp-icon">📝</div><div class="kp-text"><strong>任务描述</strong>请帮我制定客厅深度清洁方案 → 告诉AI做什么</div></div>
+      <div class="key-point"><div class="kp-icon">📏</div><div class="kp-text"><strong>要求和限制</strong>重点区域是茶几，不能用强酸清洁剂 → 告诉AI怎么做</div></div>
+      <div class="key-point"><div class="kp-icon">🎨</div><div class="kp-text"><strong>风格/格式</strong>用清单格式输出，每步标注预计时间 → 告诉AI输出什么样</div></div>
+    </div>
+
+    <div class="step-card">
+      <div class="step-num">3</div>
+      <h3><span class="emoji">✏️</span>动手试试</h3>
+      <div class="quiz-box">
+        <div class="quiz-label">🎯 互动练习</div>
+        <div class="quiz-q">下面哪个 Prompt 更好？</div>
+        <div class="quiz-option" onclick="checkAnswer(this,'wrong')">A. "帮我写个周报"</div>
+        <div class="quiz-option" onclick="checkAnswer(this,'correct')">B. "你是项目管理者，请根据我提供的工作内容，生成结构清晰的周报，包含本周完成项、下周计划、风险提示三个板块，用 Markdown 格式输出"</div>
+        <div class="quiz-feedback ok">✅ 正确！B 版本包含了角色、任务、要求和格式四个要素，AI 输出会更精准。</div>
+        <div class="quiz-feedback no">❌ 再想想～"帮我写个周报"太笼统了，AI 不知道你想要什么格式、什么内容、什么风格。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Skill 学习 -->
+  <div class="learn-content" id="topic-skill">
+    <div class="step-card">
+      <div class="step-num">1</div>
+      <h3><span class="emoji">🧩</span>Skill 是什么？</h3>
+      <div class="analogy-box">
+        <div class="analogy-label">🏠 生活类比</div>
+        <div class="analogy-title">就像"打扫房间"这件事</div>
+      </div>
+      <p style="font-size:14px;line-height:1.6;color:#555;margin-bottom:12px">Skill 是龙虾的"能力包"——它把一件事的<strong>流程、方法、工具、材料</strong>打包在一起，让龙虾从"只会聊天"变成"真的会干活"。</p>
+      <div class="key-point"><div class="kp-icon">📋</div><div class="kp-text"><strong>流程</strong>收拾杂物 → 扫地 → 拖地 → 擦拭桌面 → 通风</div></div>
+      <div class="key-point"><div class="kp-icon">💡</div><div class="kp-text"><strong>方法</strong>先上后下、先里后外、干湿分离打扫</div></div>
+      <div class="key-point"><div class="kp-icon">🔧</div><div class="kp-text"><strong>工具</strong>扫把、拖把、抹布、垃圾桶</div></div>
+      <div class="key-point"><div class="kp-icon">📦</div><div class="kp-text"><strong>材料</strong>清洁剂、垃圾袋</div></div>
+      <div style="background:#f0f7ff;border-radius:10px;padding:14px;margin-top:12px;font-size:13px;line-height:1.6">
+        <strong>对应到龙虾：</strong><br>
+        📋 流程 = Skill 里定义的工作步骤<br>
+        💡 方法 = Skill 里的策略和规则<br>
+        🔧 工具 = Skill 调用的外部API/程序<br>
+        📦 材料 = Skill 需要的输入数据
+      </div>
+    </div>
+
+    <div class="step-card">
+      <div class="step-num">2</div>
+      <h3><span class="emoji">🛠️</span>龙虾里有哪些 Skill？</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px">
+        <div style="background:#fff5f0;padding:14px;border-radius:10px"><strong>📄 docx</strong><br><span style="font-size:12px;color:#86868b">生成Word文档，周报方案一把梭</span></div>
+        <div style="background:#f0f7ff;padding:14px;border-radius:10px"><strong>🔍 web-search</strong><br><span style="font-size:12px;color:#86868b">联网搜索，获取最新信息</span></div>
+        <div style="background:#f0fff4;padding:14px;border-radius:10px"><strong>📊 data-storytelling</strong><br><span style="font-size:12px;color:#86868b">数据变故事，图表一目了然</span></div>
+        <div style="background:#fff0f6;padding:14px;border-radius:10px"><strong>🎨 seedream</strong><br><span style="font-size:12px;color:#86868b">文字生图片，创意配图不求人</span></div>
+        <div style="background:#f5f0ff;padding:14px;border-radius:10px"><strong>🎬 seedance</strong><br><span style="font-size:12px;color:#86868b">文字/图片生视频，内容更生动</span></div>
+        <div style="background:#fffdf0;padding:14px;border-radius:10px"><strong>📧 email</strong><br><span style="font-size:12px;color:#86868b">收发邮件，自动整理收件箱</span></div>
+      </div>
+    </div>
+
+    <div class="step-card">
+      <div class="step-num">3</div>
+      <h3><span class="emoji">✏️</span>动手试试</h3>
+      <div class="quiz-box">
+        <div class="quiz-label">🎯 互动练习</div>
+        <div class="quiz-q">你想生成一份带图表的产品报告，最需要搭配哪些 Skill？</div>
+        <div class="quiz-option" onclick="checkAnswer(this,'wrong')">A. seedream + seedance（图片+视频）</div>
+        <div class="quiz-option" onclick="checkAnswer(this,'correct')">B. data-storytelling + docx（数据可视化+文档生成）</div>
+        <div class="quiz-option" onclick="checkAnswer(this,'wrong')">C. web-search + email（搜索+邮件）</div>
+        <div class="quiz-feedback ok">✅ 正确！产品报告需要数据可视化（data-storytelling）和文档输出（docx），这两个Skill搭配最合适。</div>
+        <div class="quiz-feedback no">❌ 再想想～产品报告的核心是"数据呈现"和"文档输出"，选能干这两件事的Skill。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Agent 学习 -->
+  <div class="learn-content" id="topic-agent">
+    <div class="step-card">
+      <div class="step-num">1</div>
+      <h3><span class="emoji">🤖</span>Agent 是什么？</h3>
+      <div class="analogy-box">
+        <div class="analogy-label">🏠 生活类比</div>
+        <div class="analogy-title">就像请了一位私人管家</div>
+      </div>
+      <p style="font-size:14px;line-height:1.6;color:#555;margin-bottom:12px">Agent = <strong>Prompt + Skill + 记忆 + 主动性</strong>。它不只是听你说话办事，它有自己的"性格"、"能力"和"记忆"，能主动帮你做事。</p>
+      <div class="compare-row">
+        <div class="compare-col life"><div class="col-label">🏠 普通家政</div>你说了才动，每次都要重新交代需求</div>
+        <div class="compare-col ai"><div class="col-label">🏠 私人管家</div>了解你的习惯，主动提醒，越用越懂你</div>
+      </div>
+      <div style="margin:10px 0;color:#86868b;font-size:12px;text-align:center">⬇️ 对应到龙虾</div>
+      <div class="compare-row">
+        <div class="compare-col ai"><div class="col-label">💬 只有Prompt</div>你问它答，像搜索引擎</div>
+        <div class="compare-col ai"><div class="col-label">🤖 完整Agent</div>有身份、有技能、有记忆、会主动</div>
+      </div>
+    </div>
+
+    <div class="step-card">
+      <div class="step-num">2</div>
+      <h3><span class="emoji">🧬</span>Agent 的4个组成部分</h3>
+      <div class="key-point"><div class="kp-icon">🧠</div><div class="kp-text"><strong>系统提示词（身份）</strong>管家的"岗位说明书"——你是谁、擅长什么、什么风格</div></div>
+      <div class="key-point"><div class="kp-icon">🧩</div><div class="kp-text"><strong>Skill（能力）</strong>管家会做的事——做饭、打扫、开车、理财…</div></div>
+      <div class="key-point"><div class="kp-icon">📝</div><div class="kp-text"><strong>记忆（经验）</strong>管家对你的了解——你喜欢什么、忌口什么、作息习惯…</div></div>
+      <div class="key-point"><div class="kp-icon">⚡</div><div class="kp-text"><strong>主动性</strong>管家不是光等着——主动提醒你明天的会议、建议你换条路线避开堵车</div></div>
+    </div>
+
+    <div class="step-card">
+      <div class="step-num">3</div>
+      <h3><span class="emoji">✏️</span>动手试试</h3>
+      <div class="quiz-box">
+        <div class="quiz-label">🎯 互动练习</div>
+        <div class="quiz-q">下面哪个更像一个完整的 Agent？</div>
+        <div class="quiz-option" onclick="checkAnswer(this,'wrong')">A. 一个只会回答问题的AI聊天框</div>
+        <div class="quiz-option" onclick="checkAnswer(this,'correct')">B. 一个设定了"你是项目助手"身份、能读写文档、会搜索信息、记得你上周提过需求的AI</div>
+        <div class="quiz-feedback ok">✅ 正确！B 才是完整的 Agent——有身份、有技能、有记忆。单纯的聊天框只是"Prompt"，不是 Agent。</div>
+        <div class="quiz-feedback no">❌ 再想想～只会聊天的AI缺了技能、记忆和主动性，还不能算 Agent。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 其他知识 -->
+  <div class="learn-content" id="topic-other">
+    <div class="step-card">
+      <h3><span class="emoji">🔑</span>常见概念速查</h3>
+      <div class="key-point"><div class="kp-icon">📡</div><div class="kp-text"><strong>Gateway（网关）</strong>龙虾的"调度中心"——连接你的消息（微信/飞书/Telegram…）和AI大脑，所有消息都经过它。</div></div>
+      <div class="key-point"><div class="kp-icon">📱</div><div class="kp-text"><strong>Channel（通道）</strong>你和龙虾沟通的"入口"——微信、飞书、Telegram、网页聊天，每个都是一个Channel。</div></div>
+      <div class="key-point"><div class="kp-icon">💾</div><div class="kp-text"><strong>Memory（记忆）</strong>龙虾的"笔记本"——记住你的偏好、历史对话、重要事项，越用越懂你。</div></div>
+      <div class="key-point"><div class="kp-icon">🔒</div><div class="kp-text"><strong>配置文件</strong>龙虾的"设定表"——openclaw.json 里写好了用哪个模型、开哪些功能、谁能跟它聊天。</div></div>
+      <div class="key-point"><div class="kp-icon">🖥️</div><div class="kp-text"><strong>Control UI（控制台）</strong>龙虾的"驾驶舱"——在浏览器里就能聊天、看配置、管理会话。</div></div>
+    </div>
+
+    <div class="step-card">
+      <h3><span class="emoji">⚡</span>龙虾和普通AI聊天有什么不同？</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px">
+        <div style="background:#fff5f0;padding:16px;border-radius:10px;text-align:center"><strong style="color:#ff6b35">普通AI</strong><br><br><span style="font-size:13px;line-height:1.8">只能聊天<br>没有记忆<br>不会用工具<br>每台设备单独用<br>数据在云端</span></div>
+        <div style="background:#f0f7ff;padding:16px;border-radius:10px;text-align:center"><strong style="color:#0071e3">🦞 龙虾</strong><br><br><span style="font-size:13px;line-height:1.8">聊天+干活<br>有长期记忆<br>会调用各种工具<br>手机电脑都能用<br>数据在你自己机器上</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 知识库入口 -->
+  <div class="kb-entry">
+    <h3>🗄️ 知识库</h3>
+    <p>想要更深入了解？知识库里有更多带标签的专业知识</p>
+    <div class="kb-tags">
+      <span class="kb-tag">入门</span><span class="kb-tag">Prompt技巧</span><span class="kb-tag">Skill开发</span><span class="kb-tag">Agent配置</span><span class="kb-tag">常见问题</span><span class="kb-tag">进阶用法</span><span class="kb-tag">安全隐私</span>
+    </div>
+  </div>
+
+  <div class="nav-hint">
+    <a href="prototype-test.html" style="color:#ff6b35">← 去测一测</a> | <a href="prototype-progress.html" style="color:#ff6b35">看我的进度 →</a>
+  </div>
+</div>
+
+<script>
+function switchTopic(topic){
+  document.querySelectorAll('.topic-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.learn-content').forEach(c=>c.classList.remove('active'));
+  event.target.closest('.topic-tab').classList.add('active');
+  document.getElementById('topic-'+topic).classList.add('active');
+}
+function checkAnswer(el,type){
+  const box=el.closest('.quiz-box');
+  box.querySelectorAll('.quiz-option').forEach(o=>o.onclick=null);
+  el.classList.add(type);
+  const fb=box.querySelector('.quiz-feedback.'+(type==='correct'?'ok':'no'));
+  fb.classList.add('show');
+  if(type==='wrong'){
+    const correct=box.querySelector('.quiz-option:nth-child('+Array.from(box.querySelectorAll('.quiz-option')).findIndex(o=>o===el)+')');
+    // highlight correct
+    box.querySelectorAll('.quiz-option').forEach(o=>{if(o.textContent.includes('B.')||o.textContent.includes('docx'))o.classList.add('correct')});
+  }
+}
+</script>
+</body>
+</html>

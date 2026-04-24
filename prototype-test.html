@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>测一测 - 教我简单学龙虾</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC',sans-serif;background:#f5f5f7;color:#1d1d1f;min-height:100vh}
+.nav-bar{background:#fff;border-bottom:1px solid #e5e5e7;padding:12px 24px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:100}
+.nav-bar .logo{font-size:20px;font-weight:700;color:#ff6b35;display:flex;align-items:center;gap:6px;cursor:pointer}
+.nav-bar .logo span{font-size:24px}
+.nav-links{display:flex;gap:8px;margin-left:auto}
+.nav-links a{text-decoration:none;padding:6px 14px;border-radius:8px;font-size:13px;color:#666;background:#f5f5f7;transition:all .2s}
+.nav-links a:hover{background:#ff6b35;color:#fff}
+.nav-links a.active{background:#ff6b35;color:#fff}
+.container{max-width:680px;margin:0 auto;padding:32px 24px}
+
+/* 测试列表 */
+.test-list{display:none}.test-list.active{display:block}
+.tl-card{background:#fff;border-radius:16px;padding:22px;margin-bottom:12px;cursor:pointer;border:2px solid transparent;transition:all .3s;box-shadow:0 2px 12px rgba(0,0,0,0.04);position:relative}
+.tl-card:hover{border-color:#ff6b35;transform:translateY(-2px);box-shadow:0 8px 28px rgba(255,107,53,0.12)}
+.tl-card .tl-top{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.tl-card .tl-icon{font-size:32px;min-width:40px;text-align:center}
+.tl-card .tl-info h4{font-size:15px;font-weight:700;margin-bottom:2px}
+.tl-card .tl-info .tl-sub{font-size:12px;color:#86868b}
+.tl-card .tl-desc{font-size:13px;color:#555;line-height:1.5;margin-bottom:10px}
+.tl-card .tl-tags{display:flex;gap:6px;flex-wrap:wrap}
+.tl-card .tl-tag{padding:3px 10px;border-radius:12px;font-size:12px;background:#f5f5f7;color:#666}
+.tl-card .tl-arrow{position:absolute;right:20px;top:50%;transform:translateY(-50%);font-size:18px;color:#ccc;transition:all .3s}
+.tl-card:hover .tl-arrow{color:#ff6b35}
+
+.skip-link{text-align:center;margin-top:20px;padding-top:16px;border-top:1px dashed #e5e5e7}
+.skip-link a{color:#86868b;font-size:14px;text-decoration:none;cursor:pointer;transition:color .2s}
+.skip-link a:hover{color:#ff6b35}
+
+/* 答题模式 */
+.quiz-area{display:none}.quiz-area.active{display:block}
+.quiz-progress{display:flex;gap:6px;margin-bottom:24px}
+.quiz-progress .dot{flex:1;height:6px;border-radius:3px;background:#e5e5e7;transition:all .3s}
+.quiz-progress .dot.done{background:#ff6b35}
+.quiz-progress .dot.current{background:#ff9a5c}
+.question-card{background:#fff;border-radius:16px;padding:32px 28px;margin-bottom:16px;box-shadow:0 2px 12px rgba(0,0,0,0.04)}
+.question-card .q-num{font-size:13px;color:#ff6b35;font-weight:700;margin-bottom:8px}
+.question-card .q-text{font-size:18px;font-weight:700;margin-bottom:20px;line-height:1.5}
+.options{display:flex;flex-direction:column;gap:10px}
+.option{padding:14px 18px;border-radius:12px;border:2px solid #e5e5e7;cursor:pointer;font-size:14px;transition:all .2s;display:flex;align-items:center;gap:10px}
+.option:hover{border-color:#ff9a5c;background:#fff5f0}
+.option.selected{border-color:#ff6b35;background:#fff5f0;color:#ff6b35;font-weight:600}
+.option .opt-icon{font-size:20px;min-width:24px;text-align:center}
+.btn-primary{background:#ff6b35;color:#fff;border:none;padding:14px 32px;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;width:100%;margin-top:16px;transition:all .2s}
+.btn-primary:hover{background:#e55a28;transform:translateY(-1px)}
+.btn-primary:disabled{background:#ccc;cursor:not-allowed;transform:none}
+.back-link{text-align:center;margin-top:8px}
+.back-link a{color:#86868b;font-size:13px;text-decoration:none;cursor:pointer}
+.back-link a:hover{color:#ff6b35}
+
+/* 输入模式 */
+.input-area{display:none}.input-area.active{display:block}
+.input-card{background:#fff;border-radius:16px;padding:28px;box-shadow:0 2px 12px rgba(0,0,0,0.04);margin-bottom:16px}
+.input-card label{font-size:15px;font-weight:700;display:block;margin-bottom:10px}
+.input-card textarea{width:100%;border:2px solid #e5e5e7;border-radius:12px;padding:14px;font-size:15px;resize:vertical;min-height:100px;font-family:inherit;transition:border-color .2s}
+.input-card textarea:focus{outline:none;border-color:#ff6b35}
+.quick-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.quick-tag{padding:6px 14px;border-radius:20px;background:#f5f5f7;font-size:13px;cursor:pointer;transition:all .2s;border:1px solid #e5e5e7}
+.quick-tag:hover{background:#fff5f0;border-color:#ff9a5c;color:#ff6b35}
+
+/* 结果页 */
+.result-area{display:none}.result-area.active{display:block}
+.result-header{text-align:center;margin-bottom:24px}
+.result-header .result-icon{font-size:48px;margin-bottom:8px}
+.result-header h2{font-size:24px;font-weight:800;margin-bottom:4px}
+.result-header p{color:#86868b;font-size:15px}
+.result-section{background:#fff;border-radius:16px;padding:24px;margin-bottom:16px;box-shadow:0 2px 12px rgba(0,0,0,0.04)}
+.result-section h3{font-size:16px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.result-section h3 span{font-size:20px}
+.rec-item{display:flex;align-items:flex-start;gap:12px;padding:12px;border-radius:10px;background:#f9f9fb;margin-bottom:8px}
+.rec-item .rec-icon{font-size:24px;min-width:32px;text-align:center}
+.rec-item .rec-text h4{font-size:15px;font-weight:700;margin-bottom:2px}
+.rec-item .rec-text p{font-size:13px;color:#86868b;line-height:1.4}
+.prompt-box{background:#1d1d1f;color:#f0f0f0;border-radius:12px;padding:18px;font-size:14px;line-height:1.7;font-family:'SF Mono',Menlo,monospace;position:relative;white-space:pre-wrap;margin-top:8px}
+.prompt-box .copy-btn{position:absolute;top:10px;right:10px;background:#333;border:1px solid #555;color:#fff;padding:4px 10px;border-radius:6px;font-size:13px;cursor:pointer}
+.prompt-box .copy-btn:hover{background:#ff6b35;border-color:#ff6b35}
+.skill-tag{display:inline-block;padding:4px 12px;border-radius:20px;font-size:13px;font-weight:600;margin:3px}
+.skill-tag.s-core{background:#fff5f0;color:#ff6b35}
+.skill-tag.s-rec{background:#f0f7ff;color:#0071e3}
+.skill-tag.s-opt{background:#f0fff4;color:#34c759}
+.btn-secondary{background:#fff;color:#ff6b35;border:2px solid #ff6b35;padding:12px 28px;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;margin-top:12px;transition:all .2s;text-decoration:none;display:inline-block}
+.btn-secondary:hover{background:#fff5f0}
+</style>
+</head>
+<body>
+<div class="nav-bar">
+  <div class="logo" onclick="location.href='index.html'"><span>🦞</span> 教我简单学有道龙虾</div>
+  <div class="nav-links">
+    <a href="index.html">首页</a>
+    <a href="prototype-test.html" class="active">🧭 测试</a>
+    <a href="prototype-learn.html">📚 学习</a>
+    <a href="prototype-progress.html">🗺️ 我的龙虾学习之旅</a>
+    <a href="prototype-idea.html">💡 创意生成器</a>
+  </div>
+</div>
+
+<div class="container">
+  <!-- 测试列表页 -->
+  <div class="test-list active" id="testList">
+    <div style="font-size:18px;font-weight:800;margin-bottom:6px">🎯 测一测</div>
+    <div style="font-size:14px;color:#666;margin-bottom:18px">回答几个小问题，了解你的需求，推荐最合适你的 prompt、skill 和 Agent 配置</div>
+    <div id="testListItems"></div>
+    <div class="skip-link"><a onclick="goToInput()">✍️ 跳过测试，直接输入你的需求 →</a></div>
+  </div>
+
+  <!-- 答题模式 -->
+  <div class="quiz-area" id="quizArea">
+    <div class="quiz-progress" id="quizProgress"></div>
+    <div id="questionContainer"></div>
+    <button class="btn-primary" id="nextBtn" onclick="nextQuestion()" disabled>下一题 →</button>
+    <div class="back-link"><a onclick="backToList()">← 返回测试列表</a></div>
+  </div>
+
+  <!-- 输入模式 -->
+  <div class="input-area" id="inputArea">
+    <div class="input-card">
+      <label>💬 描述你的问题或日常工作流</label>
+      <textarea id="userInput" placeholder="比如：我每天要做很多表格整理、写周报、回复客户邮件…"></textarea>
+      <div class="quick-tags">
+        <span class="quick-tag" onclick="addTag('表格整理')">📊 表格整理</span>
+        <span class="quick-tag" onclick="addTag('写文档')">📝 写文档</span>
+        <span class="quick-tag" onclick="addTag('客服回复')">💬 客服回复</span>
+        <span class="quick-tag" onclick="addTag('日程管理')">📅 日程管理</span>
+        <span class="quick-tag" onclick="addTag('数据分析')">📈 数据分析</span>
+        <span class="quick-tag" onclick="addTag('内容创作')">✍️ 内容创作</span>
+        <span class="quick-tag" onclick="addTag('会议纪要')">📋 会议纪要</span>
+        <span class="quick-tag" onclick="addTag('学习研究')">🔍 学习研究</span>
+      </div>
+    </div>
+    <div class="input-card">
+      <label>🎯 你最想龙虾帮你做什么？（可选）</label>
+      <textarea id="userGoal" placeholder="比如：帮我自动写周报，或者帮我整理会议要点…" style="min-height:60px"></textarea>
+    </div>
+    <button class="btn-primary" onclick="generateFromInput()">✨ 生成我的推荐</button>
+    <div class="back-link"><a onclick="backToList()">← 返回测试列表</a></div>
+  </div>
+
+  <!-- 结果页 -->
+  <div class="result-area" id="resultArea">
+    <div class="result-header">
+      <div class="result-icon">🎉</div>
+      <h2 id="resultTitle">你的龙虾使用方案</h2>
+      <p id="resultDesc">基于你的回答，为你量身推荐</p>
+    </div>
+    <div class="result-section">
+      <h3><span>🎯</span>推荐 Prompt</h3>
+      <div class="prompt-box" id="promptResult"></div>
+    </div>
+    <div class="result-section">
+      <h3><span>🧩</span>推荐 Skill 搭配</h3>
+      <div style="margin-bottom:8px;font-size:12px;color:#86868b">
+        <span class="skill-tag s-core">核心推荐</span>
+        <span class="skill-tag s-rec">建议搭配</span>
+        <span class="skill-tag s-opt">进阶可选</span>
+      </div>
+      <div id="skillResult"></div>
+    </div>
+    <div class="result-section">
+      <h3><span>🤖</span>推荐 Agent 系统提示词</h3>
+      <div class="prompt-box" id="agentResult"></div>
+    </div>
+    <div style="text-align:center;margin-top:20px">
+      <button class="btn-secondary" onclick="backToList()">🔄 重新测试</button>
+      <a href="prototype-learn.html" class="btn-secondary" style="margin-left:8px">📚 去学习这些概念</a>
+    </div>
+  </div>
+</div>
+
+<script>
+const quizSets=[
+  {id:'can',icon:'❓',title:'有道龙虾能帮我做什么？',sub:'3题 · 约1分钟',desc:'完全没概念？用最简单的问题帮你找到龙虾的用处',tags:['零基础','功能发现'],questions:[
+    {q:"你每天花最多时间做的事情是？",opts:[
+      {icon:"💻",text:"对着电脑处理各种文件和数据",tags:["办公","文档","数据"]},
+      {icon:"📱",text:"在手机上刷信息、回消息",tags:["信息","沟通","效率"]},
+      {icon:"✍️",text:"写东西、做策划、想方案",tags:["创作","策划","思维"]},
+      {icon:"🏠",text:"处理生活琐事和安排",tags:["生活","规划","日程"]}
+    ]},
+    {q:"如果有个助手能帮你做一件事，你最想？",opts:[
+      {icon:"📝",text:"帮我写东西（邮件、报告、文案）",tags:["写作","生成","效率"]},
+      {icon:"🔍",text:"帮我找东西（搜索、整理、汇总）",tags:["搜索","整理","信息"]},
+      {icon:"📊",text:"帮我看数据（分析、图表、趋势）",tags:["数据分析","可视化","决策"]},
+      {icon:"🎨",text:"帮我做创意（设计、图片、视频）",tags:["创作","视觉","内容"]}
+    ]},
+    {q:"你觉得AI最神奇的能力是？",opts:[
+      {icon:"🧠",text:"能理解我说的话",tags:["对话","理解","交互"]},
+      {icon:"⚡",text:"能瞬间完成耗时任务",tags:["效率","自动化","速度"]},
+      {icon:"🎨",text:"能创造出我没想过的东西",tags:["创意","生成","灵感"]},
+      {icon:"📚",text:"能记住所有事情",tags:["记忆","整理","知识"]}
+    ]}
+  ]},
+  {id:'need',icon:'🧭',title:'测测最适合我的用法？',sub:'4题 · 约2分钟',desc:'了解你的核心需求，推荐最适合的龙虾用法和搭配',tags:['需求发现','入门推荐'],questions:[
+    {q:"你拿到龙虾后，最想让它帮你做什么？",opts:[
+      {icon:"💼",text:"处理工作事务（写文档、做表格、整理数据）",tags:["办公","文档","数据"]},
+      {icon:"🏠",text:"管理日常生活（日程、记账、学习计划）",tags:["生活","日程","效率"]},
+      {icon:"🎨",text:"创作内容（写文案、做图、做视频）",tags:["创作","内容","设计"]},
+      {icon:"🤔",text:"不太清楚，先看看它能干嘛",tags:["探索","入门","通用"]}
+    ]},
+    {q:"你平时用电脑/手机办公，哪种情况最让你头疼？",opts:[
+      {icon:"📝",text:"重复性的文档工作，写来写去都差不多",tags:["文档","重复","效率"]},
+      {icon:"🔍",text:"找信息太费劲，搜来搜去找不到",tags:["搜索","信息","整理"]},
+      {icon:"📊",text:"数据太多看不懂，不知道重点在哪",tags:["数据","分析","决策"]},
+      {icon:"💬",text:"沟通太多，来回消息回复不过来",tags:["沟通","效率","自动化"]}
+    ]},
+    {q:"你对 AI 助手的期待是什么？",opts:[
+      {icon:"⚡",text:"帮我省时间，越快越好",tags:["效率","速度","自动化"]},
+      {icon:"🎯",text:"帮我做得更好，质量优先",tags:["质量","专业","优化"]},
+      {icon:"🎓",text:"教我学会，以后自己能做",tags:["学习","成长","独立"]},
+      {icon:"🧩",text:"帮我搭建完整的工作流",tags:["工作流","系统化","整合"]}
+    ]},
+    {q:"你觉得最能形容你当前状态的词是？",opts:[
+      {icon:"🌱",text:"小白——完全不知道从哪开始",tags:["入门","引导","基础"]},
+      {icon:"🌿",text:"有点了解——知道概念但不会用",tags:["进阶","实践","应用"]},
+      {icon:"🌳",text:"会用一点——但觉得没发挥出全部能力",tags:["提升","优化","进阶"]},
+      {icon:"🔥",text:"熟练用户——想挖掘更多玩法",tags:["高级","创意","探索"]}
+    ]}
+  ]},
+  {id:'skill',icon:'🧩',title:'测测最适合我的skill有哪些？',sub:'4题 · 约2分钟',desc:'龙虾有超多Skill，测出哪些最配你的需求',tags:['Skill推荐','能力匹配'],questions:[
+    {q:"你平时工作中，最常需要输出的东西是？",opts:[
+      {icon:"📄",text:"文档和报告",tags:["文档","docx","写作"]},
+      {icon:"📊",text:"数据图表和分析",tags:["数据","可视化","分析"]},
+      {icon:"🎨",text:"图片和设计稿",tags:["图片","seedream","视觉"]},
+      {icon:"🎬",text:"视频和动图",tags:["视频","seedance","动态"]}
+    ]},
+    {q:"你做这些输出时，最缺什么？",opts:[
+      {icon:"⏰",text:"时间不够，想要更快",tags:["效率","自动化","批量"]},
+      {icon:"💡",text:"创意不够，想要灵感",tags:["创意","灵感","生成"]},
+      {icon:"📐",text:"质量不够，想要更专业",tags:["专业","优化","润色"]},
+      {icon:"🔍",text:"素材不够，需要搜索",tags:["搜索","信息","调研"]}
+    ]},
+    {q:"你对「技能包」这个概念的理解程度？",opts:[
+      {icon:"❓",text:"完全不知道什么是Skill",tags:["零基础","解释","入门"]},
+      {icon:"👀",text:"听过但不清楚怎么用",tags:["了解","实践","引导"]},
+      {icon:"🔧",text:"用过几个，想知道还有啥",tags:["使用中","拓展","推荐"]},
+      {icon:"🛠️",text:"我想自己开发Skill",tags:["开发","进阶","创造"]}
+    ]},
+    {q:"你最想龙虾帮你实现哪个场景？",opts:[
+      {icon:"📝",text:"说一句话就生成一份完整文档",tags:["docx","文档","一键"]},
+      {icon:"🎨",text:"输入描述就得到精美图片",tags:["seedream","图片","创作"]},
+      {icon:"🎬",text:"给段文字就做出宣传视频",tags:["seedance","视频","营销"]},
+      {icon:"🔍",text:"自动搜索并整理最新资讯",tags:["web-search","信息","自动化"]}
+    ]}
+  ]}
+,
+  {id:'agent',icon:'🤖',title:'什么样的Agent是我的最佳助手？',sub:'4题 · 约2分钟',desc:'Agent是龙虾的灵魂，测出最适合你的AI人格',tags:['Agent定制','个性化'],questions:[
+    {q:"你喜欢什么样的沟通风格？",opts:[
+      {icon:"😊",text:"温暖亲切，像朋友聊天",tags:["温暖","口语","亲切"]},
+      {icon:"💼",text:"专业简洁，直说结论",tags:["专业","简洁","高效"]},
+      {icon:"🎓",text:"耐心详细，一步一步教我",tags:["教学","详细","引导"]},
+      {icon:"🎯",text:"结果导向，别废话给我答案",tags:["高效","直接","结果"]}
+    ]},
+    {q:"你希望你的AI助手最擅长什么？",opts:[
+      {icon:"📝",text:"写作和表达",tags:["写作","文案","表达"]},
+      {icon:"📊",text:"分析和推理",tags:["分析","逻辑","数据"]},
+      {icon:"🎨",text:"创意和设计",tags:["创意","设计","视觉"]},
+      {icon:"📋",text:"规划和执行",tags:["规划","执行","效率"]}
+    ]},
+    {q:"你希望AI主动做什么？",opts:[
+      {icon:"🔔",text:"主动提醒我重要事项",tags:["提醒","主动","日程"]},
+      {icon:"💡",text:"主动给我建议和灵感",tags:["建议","灵感","创意"]},
+      {icon:"🔍",text:"主动帮我搜索和整理信息",tags:["搜索","整理","信息"]},
+      {icon:"🤝",text:"我让它做什么就做什么，不要自作主张",tags:["被动","执行","可控"]}
+    ]},
+    {q:"如果给你的AI起个人设，你会选？",opts:[
+      {icon:"🧑‍💼",text:"职场导师——指导我成长",tags:["导师","成长","专业"]},
+      {icon:"🤝",text:"贴身秘书——帮我搞定一切",tags:["秘书","执行","效率"]},
+      {icon:"🧙",text:"创意搭档——激发我的灵感",tags:["创意","灵感","搭档"]},
+      {icon:"📚",text:"百科全书——有问必答",tags:["知识","问答","全面"]}
+    ]}
+  ]}
+
+,
+  {id:'start',icon:'🚀',title:'了解我该从哪里开始',sub:'4题 · 约2分钟',desc:'不清楚龙虾从哪入手？测出你的最佳起步路径',tags:['入门路径','新手友好'],questions:[
+    {q:"你第一次打开龙虾时，最想做的事是？",opts:[
+      {icon:"💬",text:"先跟它聊聊天，看看它有多聪明",tags:["对话","探索","基础"]},
+      {icon:"🔧",text:"先研究设置，搞懂每个选项是干嘛的",tags:["配置","系统","理解"]},
+      {icon:"📋",text:"直接让它帮我做一件事，试试效果",tags:["实战","效率","动手"]},
+      {icon:"👀",text:"先看看别人怎么用的，学习一下",tags:["模仿","案例","入门"]}
+    ]},
+    {q:"面对一个新工具，你通常怎么学？",opts:[
+      {icon:"📖",text:"看教程，一步一步跟着做",tags:["教程","步骤","系统"]},
+      {icon:"🎮",text:"自己瞎试，试错中学会",tags:["实践","试错","自由"]},
+      {icon:"👥",text:"找用过的人请教",tags:["社交","案例","经验"]},
+      {icon:"🎯",text:"直接用到工作中，边做边学",tags:["实战","效率","目标"]}
+    ]},
+    {q:"下面哪个场景最像你现在的状态？",opts:[
+      {icon:"🏜️",text:"装了龙虾但从来没打开过",tags:["零基础","启动","引导"]},
+      {icon:"🚪",text:"打开过但不知道说什么",tags:["启动困难","对话","入门"]},
+      {icon:"🔄",text:"聊过几次但总觉得不如别人用得好",tags:["体验优化","技巧","进阶"]},
+      {icon:"⚡",text:"每天都在用，想挖掘更多玩法",tags:["深度使用","创意","高级"]}
+    ]},
+    {q:"你更希望龙虾先帮你解决什么？",opts:[
+      {icon:"📝",text:"日常小任务（写邮件、整理笔记）",tags:["轻量","日常","效率"]},
+      {icon:"📊",text:"复杂分析（数据报告、研究调研）",tags:["深度","分析","专业"]},
+      {icon:"🎨",text:"创意内容（文案、设计、视频）",tags:["创意","内容","表达"]},
+      {icon:"🤖",text:"自动化流程（定时任务、批量处理）",tags:["自动化","流程","高级"]}
+    ]}
+  ]}
+];
+
+let currentSet=null,currentQ=0,answers=[];
+
+// === 页面切换 ===
+function showPage(pageId){
+  ['testList','quizArea','inputArea','resultArea'].forEach(id=>{
+    document.getElementById(id).classList.remove('active');
+  });
+  document.getElementById(pageId).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// === 测试列表 ===
+function renderTestList(){
+  const c=document.getElementById('testListItems');
+  c.innerHTML=quizSets.map((s,i)=>`
+    <div class="tl-card" onclick="startQuiz(${i})">
+      <div class="tl-top"><div class="tl-icon">${s.icon}</div><div class="tl-info"><h4>${s.title}</h4><div class="tl-sub">${s.sub}</div></div></div>
+      <div class="tl-desc">${s.desc}</div>
+      <div class="tl-tags">${s.tags.map(t=>'<span class="tl-tag">'+t+'</span>').join('')}</div>
+      <span class="tl-arrow">→</span>
+    </div>`).join('');
+}
+
+function startQuiz(idx){
+  currentSet=quizSets[idx];
+  currentQ=0;
+  answers=[];
+  showPage('quizArea');
+  renderProgress();
+  renderQuestion();
+}
+
+function goToInput(){
+  showPage('inputArea');
+}
+
+function backToList(){
+  currentSet=null;
+  currentQ=0;
+  answers=[];
+  showPage('testList');
+}
+
+// === 答题 ===
+function renderProgress(){
+  const qs=currentSet.questions;
+  document.getElementById('quizProgress').innerHTML=qs.map((_,i)=>
+    '<div class="dot '+(i<currentQ?'done':'')+' '+(i===currentQ?'current':'')+'"></div>'
+  ).join('');
+}
+
+function renderQuestion(){
+  const qs=currentSet.questions;
+  const q=qs[currentQ];
+  document.getElementById('questionContainer').innerHTML=`
+    <div class="question-card">
+      <div class="q-num">${currentSet.title} · 问题 ${currentQ+1} / ${qs.length}</div>
+      <div class="q-text">${q.q}</div>
+      <div class="options">${q.opts.map((o,i)=>
+        '<div class="option" onclick="selectOption('+i+')"><span class="opt-icon">'+o.icon+'</span>'+o.text+'</div>'
+      ).join('')}</div>
+    </div>`;
+  document.getElementById('nextBtn').disabled=true;
+  document.getElementById('nextBtn').textContent=currentQ<qs.length-1?'下一题 →':'✨ 查看我的推荐';
+}
+
+function selectOption(i){
+  document.querySelectorAll('.option').forEach((e,j)=>e.classList.toggle('selected',j===i));
+  answers[currentQ]=i;
+  document.getElementById('nextBtn').disabled=false;
+}
+
+function nextQuestion(){
+  const qs=currentSet.questions;
+  if(currentQ<qs.length-1){currentQ++;renderProgress();renderQuestion();}
+  else showResult();
+}
+
+// === 结果生成 ===
+function buildResult(allTags){
+  const hasOffice=allTags.includes('办公')||allTags.includes('文档');
+  const hasCreate=allTags.includes('创作')||allTags.includes('创意');
+  const hasLife=allTags.includes('生活');
+  const isBeginner=allTags.includes('入门')||allTags.includes('探索')||allTags.includes('零基础');
+  let prompt='',skills='',agent='';
+  if(hasOffice){
+    prompt='你是专业的办公效率助手，擅长将复杂信息提炼为简洁要点。请帮我完成以下任务：\n1. 将我提供的原始内容整理为结构化格式\n2. 突出关键数据和结论\n3. 用简洁专业的语言输出\n风格要求：重点突出，条理清晰，用中文回复。';
+    skills='<div class="rec-item"><div class="rec-icon">📄</div><div class="rec-text"><h4>docx 文档技能</h4><p>一键生成专业Word文档，周报方案不再手写</p></div><span class="skill-tag s-core">核心</span></div><div class="rec-item"><div class="rec-icon">📊</div><div class="rec-text"><h4>data-storytelling</h4><p>把数据变成清晰图表和决策建议</p></div><span class="skill-tag s-rec">搭配</span></div><div class="rec-item"><div class="rec-icon">🔍</div><div class="rec-text"><h4>web-search</h4><p>联网搜索最新信息，告别过时数据</p></div><span class="skill-tag s-opt">进阶</span></div>';
+    agent='你是我的智能办公助手，专注以下能力：\n1. 文档处理：帮我撰写、整理、优化各类文档\n2. 信息提炼：从长文本中提取关键信息\n3. 数据分析：将数据转化为可视化洞察\n风格要求：语言简洁专业，重点突出，用中文回复。\n遇到不确定的内容，先确认再回答。';
+  } else if(hasCreate){
+    prompt='你是创意内容助手，擅长生成优质文案和内容策划。请帮我：\n1. 根据我提供的主题生成创意文案\n2. 提供多种风格和角度的选项\n3. 确保内容原创、有吸引力\n风格要求：生动有趣，善用比喻，用中文回复。';
+    skills='<div class="rec-item"><div class="rec-icon">🎨</div><div class="rec-text"><h4>seedream 图片生成</h4><p>文字生成图片，配图不求人</p></div><span class="skill-tag s-core">核心</span></div><div class="rec-item"><div class="rec-icon">🎬</div><div class="rec-text"><h4>seedance 视频生成</h4><p>文字/图片生成视频，内容更生动</p></div><span class="skill-tag s-rec">搭配</span></div><div class="rec-item"><div class="rec-icon">📄</div><div class="rec-text"><h4>docx 文档技能</h4><p>文案直接生成Word，交付更专业</p></div><span class="skill-tag s-opt">进阶</span></div>';
+    agent='你是我的创意内容助手，专注以下能力：\n1. 文案创作：撰写营销文案、社交媒体内容\n2. 视觉创意：生成配图和视频脚本\n3. 内容策划：制定内容日历和发布计划\n风格要求：创意新颖，语言生动，善用比喻。用中文回复。';
+  } else if(hasLife){
+    prompt='你是贴心的生活管理助手，擅长规划和整理。请帮我：\n1. 制定清晰的日程和计划\n2. 整理生活中的信息和待办事项\n3. 提供实用的建议和提醒\n风格要求：简洁温暖，像朋友聊天一样，用中文回复。';
+    skills='<div class="rec-item"><div class="rec-icon">📅</div><div class="rec-text"><h4>日历日程技能</h4><p>智能管理日程，提醒不遗漏</p></div><span class="skill-tag s-core">核心</span></div><div class="rec-item"><div class="rec-icon">📋</div><div class="rec-text"><h4>任务管理技能</h4><p>待办事项追踪，进展一目了然</p></div><span class="skill-tag s-rec">搭配</span></div><div class="rec-item"><div class="rec-icon">🔍</div><div class="rec-text"><h4>web-search</h4><p>搜索生活信息，天气美食一搜就有</p></div><span class="skill-tag s-opt">进阶</span></div>';
+    agent='你是我的生活管理助手，专注以下能力：\n1. 日程管理：规划每日每周安排\n2. 信息整理：归类生活信息和待办\n3. 贴心提醒：主动提醒重要事项\n风格要求：温暖简洁，像朋友聊天一样。用中文回复。';
+  } else {
+    prompt='你是全能AI助手，擅长多种任务。请帮我：\n1. 回答问题并提供清晰解答\n2. 根据需求推荐合适的工具和方法\n3. 一步步引导我完成任务\n风格要求：耐心详细，循序渐进，用中文回复。';
+    skills='<div class="rec-item"><div class="rec-icon">🔍</div><div class="rec-text"><h4>web-search 搜索技能</h4><p>实时联网搜索，获取最新信息</p></div><span class="skill-tag s-core">核心</span></div><div class="rec-item"><div class="rec-icon">📄</div><div class="rec-text"><h4>docx 文档技能</h4><p>文档生成，从想法到成品</p></div><span class="skill-tag s-rec">搭配</span></div><div class="rec-item"><div class="rec-icon">📊</div><div class="rec-text"><h4>data-storytelling</h4><p>数据可视化，让数字讲故事</p></div><span class="skill-tag s-opt">进阶</span></div>';
+    agent='你是我的全能AI助手，可以帮我完成多种任务：\n1. 问答解惑：回答各类问题\n2. 任务执行：帮我完成写作、搜索、整理等\n3. 学习引导：循序渐进教我掌握新技能\n风格要求：耐心友好，循序渐进，用中文回复。';
+  }
+  return {prompt,skills,agent,isBeginner};
+}
+
+function showResult(){
+  const qs=currentSet.questions;
+  const allTags=answers.flatMap((a,i)=>qs[i].opts[a].tags);
+  const r=buildResult(allTags);
+  document.getElementById('promptResult').innerHTML=r.prompt+'<span class="copy-btn" onclick="copyPrompt()">复制</span>';
+  document.getElementById('skillResult').innerHTML=r.skills;
+  document.getElementById('agentResult').innerHTML=r.agent+'<span class="copy-btn" onclick="copyAgent()">复制</span>';
+  document.getElementById('resultDesc').textContent=r.isBeginner?'你是新手，别担心，我们从最简单的开始':'基于你的回答，为你量身推荐';
+  showPage('resultArea');
+}
+
+// === 直接输入 ===
+function addTag(tag){
+  const ta=document.getElementById('userInput');
+  ta.value=ta.value?ta.value+'、'+tag:tag;
+}
+
+function generateFromInput(){
+  const input=document.getElementById('userInput').value;
+  const goal=document.getElementById('userGoal').value;
+  if(!input.trim()){alert('请先描述你的问题或工作流');return;}
+  // 简单从输入提取标签
+  const lower=input.toLowerCase();
+  const tags=[];
+  if(lower.match(/文档|周报|报告|方案|写/))tags.push('办公','文档');
+  if(lower.match(/数据|表格|图表|分析/))tags.push('数据','分析');
+  if(lower.match(/创意|设计|图片|视频|文案/))tags.push('创作','创意');
+  if(lower.match(/日程|记账|生活|旅行/))tags.push('生活');
+  if(tags.length===0)tags.push('通用','探索');
+  const r=buildResult(tags);
+  document.getElementById('resultTitle').textContent='基于你的需求推荐';
+  document.getElementById('resultDesc').textContent=input.substring(0,40)+(input.length>40?'…':'');
+  const promptText='你是专属效率助手。用户的工作场景：'+input+'。'+(goal?'核心目标：'+goal:'')+'。请帮我：\n1. 针对上述场景提供最佳解决方案\n2. 将复杂任务拆解为可执行的步骤\n3. 用简洁语言输出，重点突出\n风格要求：实用高效，用中文回复。';
+  document.getElementById('promptResult').innerHTML=promptText+'<span class="copy-btn" onclick="copyPrompt()">复制</span>';
+  document.getElementById('skillResult').innerHTML=r.skills;
+  const agentText='你是我的专属效率助手。\n工作场景：'+input+'\n'+(goal?'核心目标：'+goal:'')+'\n请帮我：\n1. 针对上述场景提供最佳解决方案\n2. 将复杂任务拆解为可执行步骤\n3. 主动发现可以优化的环节\n风格要求：实用高效，简洁专业，用中文回复。';
+  document.getElementById('agentResult').innerHTML=agentText+'<span class="copy-btn" onclick="copyAgent()">复制</span>';
+  showPage('resultArea');
+}
+
+// === 复制 ===
+function copyPrompt(){
+  const t=document.getElementById('promptResult').innerText.replace('复制','').replace('已复制!','').trim();
+  navigator.clipboard.writeText(t);
+  const b=document.querySelector('#promptResult .copy-btn');
+  b.textContent='已复制!';setTimeout(()=>b.textContent='复制',1500);
+}
+function copyAgent(){
+  const t=document.getElementById('agentResult').innerText.replace('复制','').replace('已复制!','').trim();
+  navigator.clipboard.writeText(t);
+  const b=document.querySelector('#agentResult .copy-btn');
+  b.textContent='已复制!';setTimeout(()=>b.textContent='复制',1500);
+}
+
+// === 初始化 ===
+renderTestList();
+</script>
+</body>
+</html>

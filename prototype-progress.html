@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>看进度 - 教我简单学龙虾</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC',sans-serif;background:#f5f5f7;color:#1d1d1f;min-height:100vh}
+.nav-bar{background:#fff;border-bottom:1px solid #e5e5e7;padding:12px 24px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:100}
+.nav-bar .logo{font-size:20px;font-weight:700;color:#ff6b35;display:flex;align-items:center;gap:6px;cursor:pointer}
+.nav-bar .logo span{font-size:24px}
+.nav-links{display:flex;gap:8px;margin-left:auto}
+.nav-links a{text-decoration:none;padding:6px 14px;border-radius:8px;font-size:13px;color:#666;background:#f5f5f7;transition:all .2s}
+.nav-links a:hover{background:#ff6b35;color:#fff}
+.nav-links a.active{background:#ff6b35;color:#fff}
+.container{max-width:720px;margin:0 auto;padding:32px 24px}
+
+/* 总览卡片 */
+.overview-card{background:#fff;border-radius:20px;padding:32px;margin-bottom:24px;box-shadow:0 2px 16px rgba(0,0,0,0.04);text-align:center}
+.overview-card .level-badge{display:inline-block;padding:6px 16px;border-radius:20px;font-size:13px;font-weight:700;background:linear-gradient(135deg,#ff6b35,#ff9a5c);color:#fff;margin-bottom:12px}
+.overview-card .level-name{font-size:28px;font-weight:800;margin-bottom:4px}
+.overview-card .level-desc{color:#86868b;font-size:14px;margin-bottom:20px}
+.progress-ring{position:relative;width:160px;height:160px;margin:0 auto 16px}
+.progress-ring svg{transform:rotate(-90deg)}
+.progress-ring .ring-bg{fill:none;stroke:#e5e5e7;stroke-width:10}
+.progress-ring .ring-fill{fill:none;stroke:#ff6b35;stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset 1s ease}
+.progress-ring .ring-text{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.progress-ring .ring-text .pct{font-size:36px;font-weight:800;color:#ff6b35}
+.progress-ring .ring-text .pct-label{font-size:12px;color:#86868b}
+.stat-row{display:flex;gap:12px;justify-content:center;margin-top:16px}
+.stat-item{text-align:center;padding:8px 20px}
+.stat-item .stat-num{font-size:24px;font-weight:800;color:#1d1d1f}
+.stat-item .stat-label{font-size:11px;color:#86868b;margin-top:2px}
+
+/* 模块进度 */
+.module-progress{margin-bottom:24px}
+.module-progress h3{font-size:16px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.mp-item{background:#fff;border-radius:14px;padding:18px 20px;margin-bottom:10px;display:flex;align-items:center;gap:14px;box-shadow:0 1px 8px rgba(0,0,0,0.03)}
+.mp-item .mp-icon{font-size:28px;min-width:36px;text-align:center}
+.mp-item .mp-info{flex:1}
+.mp-item .mp-info h4{font-size:14px;font-weight:700;margin-bottom:4px}
+.mp-item .mp-info .mp-bar{height:6px;background:#e5e5e7;border-radius:3px;overflow:hidden}
+.mp-item .mp-info .mp-bar .mp-fill{height:100%;border-radius:3px;transition:width 1s ease}
+.mp-item .mp-pct{font-size:14px;font-weight:700;min-width:40px;text-align:right}
+.mp-item.mp-test .mp-fill{background:linear-gradient(90deg,#ff6b35,#ff9a5c)}
+.mp-item.mp-test .mp-pct{color:#ff6b35}
+.mp-item.mp-learn .mp-fill{background:linear-gradient(90deg,#0071e3,#5ac8fa)}
+.mp-item.mp-learn .mp-pct{color:#0071e3}
+.mp-item.mp-skill .mp-fill{background:linear-gradient(90deg,#34c759,#30d158)}
+.mp-item.mp-skill .mp-pct{color:#34c759}
+.mp-item.mp-agent .mp-fill{background:linear-gradient(90deg,#af52de,#d5a3ff)}
+.mp-item.mp-agent .mp-pct{color:#af52de}
+
+/* 解锁项 */
+.unlock-section{margin-bottom:24px}
+.unlock-section h3{font-size:16px;font-weight:700;margin-bottom:14px}
+.unlock-item{display:flex;align-items:center;gap:12px;padding:14px 18px;background:#fff;border-radius:12px;margin-bottom:8px}
+.unlock-item .lock-icon{font-size:20px}
+.unlock-item .lock-text{flex:1;font-size:13px}
+.unlock-item .lock-text strong{display:block;margin-bottom:2px}
+.unlock-item .lock-text span{color:#86868b;font-size:12px}
+.unlock-item.locked{opacity:0.6}
+.unlock-item.locked .lock-icon{filter:grayscale(1)}
+.unlock-item.unlocked .lock-icon{filter:none}
+
+/* 成就 */
+.achievement-row{display:flex;gap:12px;overflow-x:auto;padding:8px 0}
+.achievement{min-width:80px;text-align:center;padding:12px;background:#fff;border-radius:14px;flex-shrink:0}
+.achievement .ach-icon{font-size:28px;margin-bottom:4px}
+.achievement .ach-name{font-size:11px;font-weight:600;color:#1d1d1f}
+.achievement.ach-locked .ach-icon{filter:grayscale(1);opacity:0.4}
+.achievement.ach-locked .ach-name{color:#86868b}
+
+.nav-hint{text-align:center;padding:16px;color:#86868b;font-size:12px}
+</style>
+</head>
+<body>
+<div class="nav-bar">
+  <div class="logo" onclick="location.href='index.html'"><span>🦞</span> 教我简单学有道龙虾</div>
+  <div class="nav-links">
+    <a href="index.html">首页</a>
+    <a href="prototype-test.html">🧭 测试</a>
+    <a href="prototype-learn.html">📚 学习</a>
+    <a href="prototype-progress.html" class="active">🗺️ 我的龙虾学习之旅</a>
+    <a href="prototype-idea.html">💡 创意生成器</a>
+  </div>
+</div>
+
+<div class="container">
+  <!-- 总览 -->
+  <div class="overview-card">
+    <div class="level-badge">Lv.2</div>
+    <div class="level-name">初学者 🌱</div>
+    <div class="level-desc">已经开始了解龙虾，继续加油！</div>
+    <div class="progress-ring">
+      <svg width="160" height="160">
+        <circle class="ring-bg" cx="80" cy="80" r="65"/>
+        <circle class="ring-fill" cx="80" cy="80" r="65" stroke-dasharray="408.4" stroke-dashoffset="204.2"/>
+      </svg>
+      <div class="ring-text">
+        <div class="pct">50%</div>
+        <div class="pct-label">总进度</div>
+      </div>
+    </div>
+    <div class="stat-row">
+      <div class="stat-item"><div class="stat-num">4</div><div class="stat-label">已完成学习</div></div>
+      <div class="stat-item"><div class="stat-num">2</div><div class="stat-label">已掌握 Skill</div></div>
+      <div class="stat-item"><div class="stat-num">7</div><div class="stat-label">待解锁</div></div>
+    </div>
+  </div>
+
+  <!-- 模块进度 -->
+  <div class="module-progress">
+    <h3>📋 各模块掌握度</h3>
+    <div class="mp-item mp-test">
+      <div class="mp-icon">🧭</div>
+      <div class="mp-info"><h4>测试 - 了解自己</h4><div class="mp-bar"><div class="mp-fill" style="width:80%"></div></div></div>
+      <div class="mp-pct">80%</div>
+    </div>
+    <div class="mp-item mp-learn">
+      <div class="mp-icon">📚</div>
+      <div class="mp-info"><h4>学习 - Prompt</h4><div class="mp-bar"><div class="mp-fill" style="width:60%"></div></div></div>
+      <div class="mp-pct">60%</div>
+    </div>
+    <div class="mp-item mp-skill">
+      <div class="mp-icon">🧩</div>
+      <div class="mp-info"><h4>学习 - Skill</h4><div class="mp-bar"><div class="mp-fill" style="width:40%"></div></div></div>
+      <div class="mp-pct">40%</div>
+    </div>
+    <div class="mp-item mp-agent">
+      <div class="mp-icon">🤖</div>
+      <div class="mp-info"><h4>学习 - Agent</h4><div class="mp-bar"><div class="mp-fill" style="width:20%"></div></div></div>
+      <div class="mp-pct">20%</div>
+    </div>
+  </div>
+
+  <!-- 待解锁 -->
+  <div class="unlock-section">
+    <h3>🔓 下一步解锁</h3>
+    <div class="unlock-item unlocked">
+      <div class="lock-icon">✅</div>
+      <div class="lock-text"><strong>完成首次测试</strong><span>已完成 · 获得推荐 Prompt 和 Skill 搭配</span></div>
+    </div>
+    <div class="unlock-item unlocked">
+      <div class="lock-icon">✅</div>
+      <div class="lock-text"><strong>理解 Prompt 概念</strong><span>已完成 · 掌握了写好 Prompt 的4要素</span></div>
+    </div>
+    <div class="unlock-item locked">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-text"><strong>实战：写一个自己的 Prompt</strong><span>还需完成 Prompt 学习 100%</span></div>
+    </div>
+    <div class="unlock-item locked">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-text"><strong>配置第一个 Skill</strong><span>还需完成 Skill 学习</span></div>
+    </div>
+    <div class="unlock-item locked">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-text"><strong>创建自己的 Agent</strong><span>还需完成 Agent 学习</span></div>
+    </div>
+    <div class="unlock-item locked">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-text"><strong>完成全部学习，获得"龙虾达人"徽章</strong><span>还需全部模块 100%</span></div>
+    </div>
+  </div>
+
+  <!-- 成就 -->
+  <div class="unlock-section">
+    <h3>🏆 成就徽章</h3>
+    <div class="achievement-row">
+      <div class="achievement"><div class="ach-icon">🦞</div><div class="ach-name">初识龙虾</div></div>
+      <div class="achievement"><div class="ach-icon">🎯</div><div class="ach-name">测试达人</div></div>
+      <div class="achievement"><div class="ach-icon">💬</div><div class="ach-name">Prompt新手</div></div>
+      <div class="achievement ach-locked"><div class="ach-icon">🧩</div><div class="ach-name">Skill探索者</div></div>
+      <div class="achievement ach-locked"><div class="ach-icon">🤖</div><div class="ach-name">Agent构建师</div></div>
+      <div class="achievement ach-locked"><div class="ach-icon">🔥</div><div class="ach-name">龙虾达人</div></div>
+      <div class="achievement ach-locked"><div class="ach-icon">👑</div><div class="ach-name">创意大师</div></div>
+    </div>
+  </div>
+
+  <div class="nav-hint">
+    <a href="prototype-learn.html" style="color:#ff6b35">继续学习 →</a> | <a href="prototype-idea.html" style="color:#ff6b35">找点灵感 →</a>
+  </div>
+</div>
+</body>
+</html>
